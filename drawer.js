@@ -36,6 +36,11 @@
     #openDrawerBtn.rf-open-btn:hover {
       background: #1e293b;
     }
+    body.drawer-open #openDrawerBtn.rf-open-btn,
+#drawerBackdrop.rf-backdrop.is-open ~ #openDrawerBtn.rf-open-btn,
+#drawerBackdrop.rf-backdrop.open ~ #openDrawerBtn.rf-open-btn {
+  display: none !important;
+}
     #drawerBackdrop.rf-backdrop {
       position: fixed;
       inset: 0;
