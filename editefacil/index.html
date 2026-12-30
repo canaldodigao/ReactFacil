@@ -1,0 +1,1327 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>EDITE FÁCIL - Montador React</title>
+  <style>
+    :root {
+      --bg: #f1f5f9;
+      --card: #ffffff;
+      --primary: #4f46e5;
+      --primary-hover: #4338ca;
+      --badge-bg: #eef2ff;
+      --badge-text: #4338ca;
+      --text: #0f172a;
+      --muted: #64748b;
+      --border: #cbd5e1;
+      --panel: #f8fafc;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    body {
+      background-color: var(--bg);
+      color: var(--text);
+      padding: 16px;
+      display: flex;
+      justify-content: center;
+    }
+
+    .app-container {
+      width: 100%;
+      max-width: 520px;
+      background: var(--card);
+      border-radius: 24px;
+      padding: 24px 20px;
+      box-shadow: 0 10px 25px rgba(15, 23, 42, 0.06);
+    }
+
+    .header {
+      text-align: center;
+      margin-bottom: 20px;
+    }
+
+    .header h1 {
+      font-size: 1.75rem;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      color: var(--text);
+      letter-spacing: -0.5px;
+    }
+
+    .badge {
+      display: inline-block;
+      margin-top: 8px;
+      background: var(--badge-bg);
+      color: var(--badge-text);
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 5px 14px;
+      border-radius: 999px;
+      letter-spacing: 0.4px;
+      text-transform: uppercase;
+    }
+
+    .subtitle {
+      font-size: 0.9rem;
+      color: var(--muted);
+      margin-top: 10px;
+      line-height: 1.4;
+    }
+
+    .upload-box {
+      border: 2px dashed var(--border);
+      border-radius: 16px;
+      padding: 14px 16px;
+      margin-bottom: 14px;
+      background: #fff;
+    }
+
+    .upload-box label.title {
+      display: block;
+      font-size: 0.92rem;
+      font-weight: 700;
+      margin-bottom: 10px;
+      color: var(--text);
+    }
+
+    .file-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    input[type="file"] {
+      display: none;
+    }
+
+    .btn-file {
+      background: var(--primary);
+      color: #fff;
+      font-weight: 600;
+      font-size: 0.85rem;
+      padding: 9px 16px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: background 0.2s;
+      border: none;
+      white-space: nowrap;
+    }
+
+    .btn-file:hover {
+      background: var(--primary-hover);
+    }
+
+    .file-name {
+      font-size: 0.82rem;
+      color: var(--muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 240px;
+    }
+
+    .controls-panel {
+      background: var(--panel);
+      border-radius: 16px;
+      padding: 16px;
+      margin-top: 16px;
+      margin-bottom: 16px;
+      border: 1px solid #e2e8f0;
+    }
+
+    .control-group {
+      margin-bottom: 14px;
+    }
+
+    .control-group:last-child {
+      margin-bottom: 0;
+    }
+
+    .control-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 6px;
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .value-badge {
+      background: var(--badge-bg);
+      color: var(--badge-text);
+      padding: 2px 10px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 700;
+    }
+
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--primary);
+      height: 6px;
+      cursor: pointer;
+    }
+
+    input[type="text"],
+    select.select-control {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      font-size: 0.88rem;
+      background: #fff;
+      color: var(--text);
+      outline: none;
+    }
+
+    input[type="text"]:focus,
+    select.select-control:focus {
+      border-color: var(--primary);
+    }
+
+    .color-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-top: 4px;
+    }
+
+    input[type="color"] {
+      width: 42px;
+      height: 32px;
+      border: none;
+      background: none;
+      cursor: pointer;
+      padding: 0;
+    }
+
+    .checkbox-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.86rem;
+      font-weight: 600;
+      cursor: pointer;
+      margin-top: 8px;
+    }
+
+    .checkbox-row input {
+      width: 18px;
+      height: 18px;
+      accent-color: var(--primary);
+    }
+
+    .btn-lite {
+      margin-top: 10px;
+      width: 100%;
+      padding: 9px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: #fff;
+      color: var(--text);
+      font-size: 0.82rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .btn-lite.active {
+      background: var(--badge-bg);
+      color: var(--badge-text);
+      border-color: var(--primary);
+    }
+
+    .preview-tip {
+      font-size: 0.78rem;
+      color: var(--muted);
+      background: #eef2ff;
+      padding: 8px 12px;
+      border-radius: 10px;
+      line-height: 1.35;
+      margin-bottom: 10px;
+      text-align: center;
+    }
+
+    .preview-wrapper {
+      width: 100%;
+      background: #0f172a;
+      border-radius: 16px;
+      overflow: hidden;
+      margin: 0 0 16px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      position: relative;
+      aspect-ratio: 9 / 16;
+      max-height: 540px;
+      touch-action: none;
+    }
+
+    canvas#previewCanvas {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      display: block;
+      cursor: grab;
+      touch-action: none;
+    }
+
+    canvas#previewCanvas:active {
+      cursor: grabbing;
+    }
+
+    .actions {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .btn-action {
+      width: 100%;
+      padding: 13px;
+      border-radius: 14px;
+      font-size: 0.95rem;
+      font-weight: 700;
+      border: none;
+      cursor: pointer;
+      transition: transform 0.1s, background 0.2s;
+    }
+
+    .btn-action:active {
+      transform: scale(0.98);
+    }
+
+    .btn-preview {
+      background: #e2e8f0;
+      color: var(--text);
+    }
+
+    .btn-export {
+      background: var(--primary);
+      color: #fff;
+    }
+
+    .btn-export:hover {
+      background: var(--primary-hover);
+    }
+
+    .btn-export.recording {
+      background: #dc2626;
+    }
+
+    .status-text {
+      text-align: center;
+      font-size: 0.82rem;
+      color: var(--muted);
+      margin-top: 10px;
+      min-height: 18px;
+    }
+
+    .section-divider {
+      font-size: 0.78rem;
+      font-weight: 800;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+      margin: 12px 0 8px;
+    }
+
+    .hidden {
+      display: none;
+    }
+  </style>
+  <script src="https://cdn.jsdelivr.net/npm/@mediapipe/selfie_segmentation/selfie_segmentation.js" crossorigin="anonymous"></script>
+</head>
+<body data-page="editefacil">
+
+  <div class="app-container">
+    <div class="header">
+      <h1>🎬 EDITE FÁCIL</h1>
+      <div class="badge">720P LISO • RECORTE HD & CHROMA</div>
+      <p class="subtitle">
+        Junte o fundo, o vídeo do produto, a música e a sua reação com fundo removido em um só lugar.
+      </p>
+    </div>
+
+    <!-- 1. Fundo -->
+    <div class="upload-box">
+      <label class="title">1. Imagem de Fundo (Template 9:16)</label>
+      <div class="file-row">
+        <label class="btn-file" for="bgInput">Escolher arquivo</label>
+        <input type="file" id="bgInput" accept="image/*" />
+        <span class="file-name" id="bgName">Nenhum arquivo escolhido</span>
+      </div>
+    </div>
+
+    <!-- 2. Vídeo Original -->
+    <div class="upload-box">
+      <label class="title">2. Vídeo Original (que você está reagindo)</label>
+      <div class="file-row">
+        <label class="btn-file" for="origInput">Escolher arquivo</label>
+        <input type="file" id="origInput" accept="video/*" />
+        <span class="file-name" id="origName">Nenhum arquivo escolhido</span>
+      </div>
+      <div class="control-group" style="margin-top: 12px; margin-bottom: 0;">
+        <div class="control-header">
+          <span>Formato do Vídeo Original</span>
+        </div>
+        <select id="origAspectMode" class="select-control">
+          <option value="4:5" selected>Corte 4:5 (Preencher)</option>
+          <option value="original">Original (Manter proporção)</option>
+        </select>
+      </div>
+    </div>
+
+    <!-- 3. Vídeo da Reação -->
+    <div class="upload-box">
+      <label class="title">3. Vídeo da Reação (sua câmera/áudio)</label>
+      <div class="file-row">
+        <label class="btn-file" for="reactInput">Escolher arquivo</label>
+        <input type="file" id="reactInput" accept="video/*" />
+        <span class="file-name" id="reactName">Nenhum arquivo escolhido</span>
+      </div>
+    </div>
+
+    <!-- 4. Música de Fundo -->
+    <div class="upload-box">
+      <label class="title">4. Música de Fundo (Drive / Celular)</label>
+      <div class="file-row">
+        <label class="btn-file" for="musicInput">Escolher áudio</label>
+        <input type="file" id="musicInput" accept="audio/*" />
+        <span class="file-name" id="musicName">Nenhum áudio escolhido</span>
+      </div>
+      <div class="control-group" style="margin-top: 12px; margin-bottom: 0;">
+        <div class="control-header">
+          <span>Volume da Música</span>
+          <span class="value-badge" id="musicVolVal">35%</span>
+        </div>
+        <input type="range" id="musicVolume" min="0" max="100" value="35" />
+      </div>
+    </div>
+
+    <!-- Controles -->
+    <div class="controls-panel">
+      <div class="section-divider" style="margin-top:0;">Remoção de Fundo</div>
+
+      <div class="control-group">
+        <div class="control-header">
+          <span>Modo de Recorte</span>
+        </div>
+        <select id="cutoutMode" class="select-control">
+          <option value="ai" selected>Recortar Pessoa (IA - igual InShot)</option>
+          <option value="chroma">Chroma Key (Cor de Fundo)</option>
+        </select>
+        <button type="button" class="btn-lite" id="btnLiteMode">
+          ⚡ Emergência: Modo leve (480px) — Desligado
+        </button>
+      </div>
+
+      <div id="chromaControls" class="hidden">
+        <div class="control-group">
+          <div class="control-header">
+            <span>Cor do Fundo (Ex: Parede Branca)</span>
+          </div>
+          <div class="color-row">
+            <input type="color" id="chromaColor" value="#ffffff" />
+            <span style="font-size: 0.8rem; color: var(--muted);">Clique para ajustar o tom da parede</span>
+          </div>
+        </div>
+
+        <div class="control-group">
+          <div class="control-header">
+            <span>Sensibilidade do Recorte</span>
+            <span class="value-badge" id="sensVal">58%</span>
+          </div>
+          <input type="range" id="sensitivity" min="5" max="150" value="58" />
+        </div>
+
+        <div class="control-group">
+          <div class="control-header">
+            <span>Suavidade da Borda</span>
+            <span class="value-badge" id="smoothVal">60%</span>
+          </div>
+          <input type="range" id="smoothness" min="0" max="60" value="60" />
+        </div>
+      </div>
+
+      <div class="section-divider">Sua Imagem</div>
+
+      <div class="control-group">
+        <div class="control-header">
+          <span>Tamanho / Zoom da Reação</span>
+          <span class="value-badge" id="zoomVal">250%</span>
+        </div>
+        <input type="range" id="reactZoom" min="50" max="350" value="250" />
+      </div>
+
+      <label class="checkbox-row">
+        <input type="checkbox" id="flipReact" />
+        <span>Inverter de lado (Espelhar sua imagem)</span>
+      </label>
+
+      <div class="section-divider">Texto na Tarja & Áudio</div>
+
+      <div class="control-group">
+        <div class="control-header">
+          <span>Texto Opcional (Tarja Vermelha)</span>
+        </div>
+        <input type="text" id="bannerText" value="DICA PRA VOCÊ SALVAR!" placeholder="Ex: DICA PRA VOCÊ SALVAR!" />
+      </div>
+
+      <label class="checkbox-row">
+        <input type="checkbox" id="muteOrig" checked />
+        <span>Silenciar áudio do vídeo original (deixar só a sua voz)</span>
+      </label>
+
+      <div class="section-divider">Velocidade do Vídeo</div>
+
+      <div class="control-group">
+        <div class="control-header">
+          <span>Acelerar Vídeo Completo</span>
+        </div>
+        <select id="playbackSpeed" class="select-control">
+          <option value="1.0" selected>1.0x (Normal)</option>
+          <option value="1.2">1.2x (Acelerado)</option>
+          <option value="1.3">1.3x (Mais Acelerado)</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="preview-tip">
+      💡 <strong>1 dedo</strong> para arrastar ou <strong>2 dedos (pinça)</strong> para aumentar/diminuir o <strong>vídeo de cima</strong>, a <strong>sua imagem</strong> ou o <strong>texto</strong> direto abaixo.
+    </div>
+
+    <div class="preview-wrapper">
+      <canvas id="previewCanvas" width="720" height="1280"></canvas>
+    </div>
+
+    <div class="actions">
+      <button type="button" class="btn-action btn-preview" id="btnPlayPause">▶ Reproduzir / Pausar Prévia</button>
+      <button type="button" class="btn-action btn-export" id="btnExport">DOWNLOAD</button>
+    </div>
+
+    <div class="status-text" id="statusText">Carregue os arquivos acima para visualizar (720p).</div>
+  </div>
+
+  <video id="origVideo" playsinline crossorigin="anonymous" style="display:none;"></video>
+  <video id="reactVideo" playsinline crossorigin="anonymous" style="display:none;"></video>
+  <audio id="bgMusic" loop preload="auto" style="display:none;"></audio>
+
+  <script>
+    const TARGET_W = 720;
+    const TARGET_H = 1280;
+    const SX = TARGET_W / 1080;
+    const SY = TARGET_H / 1920;
+
+    const canvas = document.getElementById('previewCanvas');
+    const ctx = canvas.getContext('2d', { alpha: false });
+    ctx.imageSmoothingEnabled = true;
+    ctx.imageSmoothingQuality = 'high';
+
+    const keyCanvas = document.createElement('canvas');
+    const keyCtx = keyCanvas.getContext('2d', { willReadFrequently: true });
+
+    const maskCanvas = document.createElement('canvas');
+    const maskCtx = maskCanvas.getContext('2d');
+
+    const origVideo = document.getElementById('origVideo');
+    const reactVideo = document.getElementById('reactVideo');
+    const bgMusic = document.getElementById('bgMusic');
+    let bgImage = null;
+
+    let bgUrl = null;
+    let origUrl = null;
+    let reactUrl = null;
+    let musicUrl = null;
+
+    const bgInput = document.getElementById('bgInput');
+    const origInput = document.getElementById('origInput');
+    const reactInput = document.getElementById('reactInput');
+    const musicInput = document.getElementById('musicInput');
+
+    const origAspectModeSelect = document.getElementById('origAspectMode');
+    const musicVolumeInput = document.getElementById('musicVolume');
+    const cutoutModeSelect = document.getElementById('cutoutMode');
+    const btnLiteMode = document.getElementById('btnLiteMode');
+    const chromaControls = document.getElementById('chromaControls');
+
+    const chromaColorInput = document.getElementById('chromaColor');
+    const sensitivityInput = document.getElementById('sensitivity');
+    const smoothnessInput = document.getElementById('smoothness');
+    const reactZoomInput = document.getElementById('reactZoom');
+    const flipReactInput = document.getElementById('flipReact');
+    const bannerTextInput = document.getElementById('bannerText');
+    const muteOrigInput = document.getElementById('muteOrig');
+    const playbackSpeedSelect = document.getElementById('playbackSpeed');
+
+    const statusText = document.getElementById('statusText');
+    const btnPlayPause = document.getElementById('btnPlayPause');
+    const btnExport = document.getElementById('btnExport');
+
+    let liteEmergencyMode = false;
+
+    let origState = { x: 62 * SX, y: 20 * SY, w: 850 * SX, h: 1040 * SY, scale: 1 };
+    let reactState = { x: TARGET_W / 2, y: Math.round(0.53 * TARGET_H), w: 466, h: 466 };
+    let textState = { x: 540 * SX, y: 1185 * SY, w: 460 * SX, h: 140 * SY, fontSize: 54 * SX };
+
+    let dragTarget = null;
+    let dragOffset = { x: 0, y: 0 };
+    let pinchTarget = null;
+    let initialPinchDist = null;
+    let initialScaleValue = 1;
+
+    // MediaPipe Selfie Segmentation (IA) com throttle
+    let selfieSegmentation = null;
+    let latestMaskImage = null;
+    let segmentBusy = false;
+    let lastSegTime = 0;
+
+    function initSelfieSegmentation() {
+      if (typeof SelfieSegmentation === 'undefined' || selfieSegmentation) return;
+      try {
+        selfieSegmentation = new SelfieSegmentation({
+          locateFile: (file) => `https://cdn.jsdelivr.net/npm/@mediapipe/selfie_segmentation/${file}`
+        });
+        selfieSegmentation.setOptions({ modelSelection: 1 });
+        selfieSegmentation.onResults((results) => {
+          latestMaskImage = results.segmentationMask;
+          segmentBusy = false;
+        });
+      } catch (err) {
+        console.warn('Falha ao iniciar IA de recorte, usando Chroma Key:', err);
+        cutoutModeSelect.value = 'chroma';
+        chromaControls.classList.remove('hidden');
+      }
+    }
+    initSelfieSegmentation();
+
+    function updateKeyCanvasSize() {
+      const vw = reactVideo.videoWidth || 16;
+      const vh = reactVideo.videoHeight || 9;
+      const isAi = cutoutModeSelect.value === 'ai';
+      const baseW = liteEmergencyMode ? 480 : (isAi ? 640 : 480);
+
+      keyCanvas.width = baseW;
+      keyCanvas.height = Math.max(1, Math.round(baseW * (vh / vw)));
+      maskCanvas.width = keyCanvas.width;
+      maskCanvas.height = keyCanvas.height;
+
+      keyCtx.imageSmoothingEnabled = true;
+      keyCtx.imageSmoothingQuality = 'high';
+      maskCtx.imageSmoothingEnabled = true;
+      maskCtx.imageSmoothingQuality = 'high';
+    }
+
+    btnLiteMode.addEventListener('click', () => {
+      liteEmergencyMode = !liteEmergencyMode;
+      btnLiteMode.classList.toggle('active', liteEmergencyMode);
+      btnLiteMode.textContent = liteEmergencyMode
+        ? '⚡ Emergência: Modo leve (480px) — Ligado'
+        : '⚡ Emergência: Modo leve (480px) — Desligado';
+      updateKeyCanvasSize();
+      renderFrame();
+    });
+
+    function bindRange(input, labelId, suffix = '%') {
+      input.addEventListener('input', () => {
+        document.getElementById(labelId).textContent = input.value + suffix;
+        if (input === musicVolumeInput) {
+          const vol = Math.min(1, Math.max(0, parseInt(input.value, 10) / 100));
+          bgMusic.volume = vol;
+          if (musicGainNode) musicGainNode.gain.value = vol;
+        }
+        renderFrame();
+      });
+    }
+    bindRange(sensitivityInput, 'sensVal');
+    bindRange(smoothnessInput, 'smoothVal');
+    bindRange(reactZoomInput, 'zoomVal');
+    bindRange(musicVolumeInput, 'musicVolVal');
+
+    cutoutModeSelect.addEventListener('change', () => {
+      const isChroma = cutoutModeSelect.value === 'chroma';
+      chromaControls.classList.toggle('hidden', !isChroma);
+      if (!isChroma) initSelfieSegmentation();
+      updateKeyCanvasSize();
+      renderFrame();
+    });
+
+    origAspectModeSelect.addEventListener('change', renderFrame);
+    chromaColorInput.addEventListener('input', renderFrame);
+    flipReactInput.addEventListener('change', renderFrame);
+    bannerTextInput.addEventListener('input', renderFrame);
+
+    function applyPlaybackSpeed() {
+      const speed = parseFloat(playbackSpeedSelect.value) || 1.0;
+      if (origVideo.src) {
+        origVideo.defaultPlaybackRate = speed;
+        origVideo.playbackRate = speed;
+      }
+      if (reactVideo.src) {
+        reactVideo.defaultPlaybackRate = speed;
+        reactVideo.playbackRate = speed;
+      }
+      if (bgMusic.src) {
+        bgMusic.defaultPlaybackRate = 1.0;
+        bgMusic.playbackRate = 1.0;
+      }
+    }
+
+    function startMediaWithSpeed() {
+      const speed = parseFloat(playbackSpeedSelect.value) || 1.0;
+      const plays = [];
+
+      if (origVideo.src) {
+        origVideo.defaultPlaybackRate = speed;
+        origVideo.playbackRate = speed;
+        plays.push(origVideo.play().catch(() => {}));
+      }
+      if (reactVideo.src) {
+        reactVideo.defaultPlaybackRate = speed;
+        reactVideo.playbackRate = speed;
+        plays.push(reactVideo.play().catch(() => {}));
+      }
+      if (bgMusic.src) {
+        bgMusic.defaultPlaybackRate = 1.0;
+        bgMusic.playbackRate = 1.0;
+        plays.push(bgMusic.play().catch(() => {}));
+      }
+
+      Promise.all(plays).then(() => applyPlaybackSpeed());
+    }
+
+    playbackSpeedSelect.addEventListener('change', () => {
+      applyPlaybackSpeed();
+      renderFrame();
+    });
+
+    muteOrigInput.addEventListener('change', () => {
+      origVideo.muted = muteOrigInput.checked;
+      if (origGainNode) origGainNode.gain.value = muteOrigInput.checked ? 0 : 1;
+    });
+
+    function replaceUrl(currentUrl, file) {
+      if (currentUrl) URL.revokeObjectURL(currentUrl);
+      return URL.createObjectURL(file);
+    }
+
+    // Uploads
+    bgInput.addEventListener('change', (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      document.getElementById('bgName').textContent = file.name;
+      bgUrl = replaceUrl(bgUrl, file);
+      const img = new Image();
+      img.onload = () => {
+        bgImage = img;
+        renderFrame();
+        statusText.textContent = 'Imagem de fundo carregada!';
+      };
+      img.src = bgUrl;
+    });
+
+    origInput.addEventListener('change', (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      document.getElementById('origName').textContent = file.name;
+      origUrl = replaceUrl(origUrl, file);
+      origVideo.src = origUrl;
+      origVideo.muted = muteOrigInput.checked;
+      origVideo.load();
+      origVideo.onloadeddata = () => {
+        origVideo.currentTime = 0;
+        applyPlaybackSpeed();
+        renderFrame();
+        statusText.textContent = 'Vídeo original carregado!';
+      };
+    });
+
+    reactInput.addEventListener('change', (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      document.getElementById('reactName').textContent = file.name;
+      reactUrl = replaceUrl(reactUrl, file);
+      reactVideo.src = reactUrl;
+      reactVideo.load();
+      reactVideo.onloadeddata = () => {
+        reactVideo.currentTime = 0;
+        updateKeyCanvasSize();
+        applyPlaybackSpeed();
+        renderFrame();
+        statusText.textContent = 'Vídeo da reação carregado!';
+      };
+    });
+
+    musicInput.addEventListener('change', (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      document.getElementById('musicName').textContent = file.name;
+      musicUrl = replaceUrl(musicUrl, file);
+      bgMusic.src = musicUrl;
+      bgMusic.loop = true;
+      bgMusic.volume = Math.min(1, Math.max(0, parseInt(musicVolumeInput.value, 10) / 100));
+      bgMusic.load();
+      applyPlaybackSpeed();
+      statusText.textContent = 'Música carregada (repetição automática ativa).';
+    });
+
+    bgMusic.addEventListener('ended', () => {
+      if (isPlaying || (mediaRecorder && mediaRecorder.state === 'recording')) {
+        bgMusic.currentTime = 0;
+        bgMusic.play().catch(() => {});
+      }
+    });
+
+    function hexToRgb(hex) {
+      const num = parseInt(hex.replace('#', ''), 16);
+      return { r: (num >> 16) & 255, g: (num >> 8) & 255, b: num & 255 };
+    }
+
+    function drawOriginalVideo(video, x, y, w, h, mode) {
+      const vw = video.videoWidth;
+      const vh = video.videoHeight;
+      if (!vw || !vh) return;
+
+      if (mode === 'original') {
+        const ratio = Math.min(w / vw, h / vh);
+        const dw = vw * ratio;
+        const dh = vh * ratio;
+        const dx = x + (w - dw) / 2;
+        const dy = y + (h - dh) / 2;
+        ctx.drawImage(video, dx, dy, dw, dh);
+        return;
+      }
+
+      const targetRatio = w / h;
+      const videoRatio = vw / vh;
+      let sx, sy, sw, sh;
+
+      if (videoRatio > targetRatio) {
+        sh = vh;
+        sw = vh * targetRatio;
+        sx = (vw - sw) / 2;
+        sy = 0;
+      } else {
+        sw = vw;
+        sh = vw / targetRatio;
+        sx = 0;
+        sy = (vh - sh) / 2;
+      }
+      ctx.drawImage(video, sx, sy, sw, sh, x, y, w, h);
+    }
+
+    function isRecording() {
+      return Boolean(mediaRecorder && mediaRecorder.state === 'recording');
+    }
+
+    function requestSegmentationIfNeeded() {
+      if (cutoutModeSelect.value !== 'ai' || !selfieSegmentation || reactVideo.readyState < 2 || segmentBusy) {
+        return;
+      }
+      const now = performance.now();
+      const minInterval = isRecording() ? 100 : 55;
+      if (now - lastSegTime < minInterval) return;
+
+      lastSegTime = now;
+      segmentBusy = true;
+      selfieSegmentation.send({ image: reactVideo }).catch(() => {
+        segmentBusy = false;
+      });
+    }
+
+    function renderFrame() {
+      const W = canvas.width;
+      const H = canvas.height;
+      ctx.imageSmoothingEnabled = true;
+      ctx.imageSmoothingQuality = 'high';
+
+      // 1. Fundo
+      ctx.fillStyle = '#000000';
+      ctx.fillRect(0, 0, W, H);
+      if (bgImage) {
+        ctx.drawImage(bgImage, 0, 0, W, H);
+      }
+
+      // 2. Vídeo original
+      if (origVideo.readyState >= 2) {
+        const topW = 850 * SX * origState.scale;
+        const topH = 1040 * SY * origState.scale;
+        origState.w = topW;
+        origState.h = topH;
+        drawOriginalVideo(origVideo, origState.x, origState.y, topW, topH, origAspectModeSelect.value);
+      }
+
+      // 3. Texto na tarja
+      const text = bannerTextInput.value.trim();
+      if (text) {
+        ctx.save();
+        const fSize = Math.round(textState.fontSize);
+        const lineStep = Math.round(fSize * 0.65);
+        ctx.font = `900 ${fSize}px Arial, sans-serif`;
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.lineWidth = Math.max(3, Math.round(fSize * 0.18));
+        ctx.strokeStyle = '#000000';
+        ctx.fillStyle = '#facc15';
+
+        const words = text.split(/\s+/);
+        let line1 = '';
+        let line2 = '';
+        if (words.length <= 2) {
+          line1 = text;
+        } else {
+          const mid = Math.ceil(words.length / 2);
+          line1 = words.slice(0, mid).join(' ');
+          line2 = words.slice(mid).join(' ');
+        }
+
+        const w1 = ctx.measureText(line1).width;
+        const w2 = line2 ? ctx.measureText(line2).width : 0;
+        textState.w = Math.max(w1, w2);
+        textState.h = line2 ? fSize * 2.5 : fSize * 1.3;
+
+        if (line2) {
+          ctx.strokeText(line1, textState.x, textState.y - lineStep);
+          ctx.fillText(line1, textState.x, textState.y - lineStep);
+          ctx.strokeText(line2, textState.x, textState.y + lineStep);
+          ctx.fillText(line2, textState.x, textState.y + lineStep);
+        } else {
+          ctx.strokeText(line1, textState.x, textState.y);
+          ctx.fillText(line1, textState.x, textState.y);
+        }
+        ctx.restore();
+      }
+
+      // 4. Vídeo de reação
+      if (reactVideo.readyState >= 2 && keyCanvas.width > 0) {
+        requestSegmentationIfNeeded();
+
+        const kw = keyCanvas.width;
+        const kh = keyCanvas.height;
+        keyCtx.clearRect(0, 0, kw, kh);
+        keyCtx.globalCompositeOperation = 'source-over';
+        keyCtx.drawImage(reactVideo, 0, 0, kw, kh);
+
+        if (cutoutModeSelect.value === 'ai' && latestMaskImage) {
+          maskCtx.clearRect(0, 0, kw, kh);
+          maskCtx.save();
+          maskCtx.filter = isRecording() ? 'blur(2px)' : 'blur(3px)';
+          maskCtx.drawImage(latestMaskImage, 0, 0, kw, kh);
+          maskCtx.restore();
+
+          keyCtx.globalCompositeOperation = 'destination-in';
+          keyCtx.drawImage(maskCanvas, 0, 0, kw, kh);
+          keyCtx.globalCompositeOperation = 'source-over';
+        } else {
+          const frame = keyCtx.getImageData(0, 0, kw, kh);
+          const data = frame.data;
+          const target = hexToRgb(chromaColorInput.value);
+          const tol = parseInt(sensitivityInput.value, 10) * 1.4;
+          const smooth = parseInt(smoothnessInput.value, 10) * 1.2 + 1;
+
+          for (let i = 0; i < data.length; i += 4) {
+            const r = data[i];
+            const g = data[i + 1];
+            const b = data[i + 2];
+            const dist = Math.hypot(r - target.r, g - target.g, b - target.b);
+            const maxC = Math.max(r, g, b);
+            const minC = Math.min(r, g, b);
+            const sat = maxC - minC;
+            const lum = (r + g + b) / 3;
+            const isNeutralWallShadow = sat < 26 && lum > 130;
+
+            if (dist < tol || isNeutralWallShadow) {
+              data[i + 3] = 0;
+            } else if (dist < tol + smooth) {
+              data[i + 3] = Math.round(((dist - tol) / smooth) * 255);
+            }
+          }
+          keyCtx.putImageData(frame, 0, 0);
+        }
+
+        const zoom = parseInt(reactZoomInput.value, 10) / 100;
+        const drawW = 700 * SX * zoom;
+        const drawH = drawW * (kh / kw);
+        reactState.w = drawW;
+        reactState.h = drawH;
+
+        ctx.save();
+        if (flipReactInput.checked) {
+          ctx.translate(reactState.x, reactState.y);
+          ctx.scale(-1, 1);
+          ctx.drawImage(keyCanvas, -drawW / 2, 0, drawW, drawH);
+        } else {
+          ctx.drawImage(keyCanvas, reactState.x - drawW / 2, reactState.y, drawW, drawH);
+        }
+        ctx.restore();
+      }
+    }
+
+    // Interação
+    function getCanvasPoint(e) {
+      const rect = canvas.getBoundingClientRect();
+      const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+      const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+      return {
+        x: (clientX - rect.left) * (canvas.width / rect.width),
+        y: (clientY - rect.top) * (canvas.height / rect.height)
+      };
+    }
+
+    function getPinchDistance(touches) {
+      return Math.hypot(
+        touches[0].clientX - touches[1].clientX,
+        touches[0].clientY - touches[1].clientY
+      );
+    }
+
+    function hitTest(pt) {
+      const text = bannerTextInput.value.trim();
+      if (
+        text &&
+        pt.x >= textState.x - textState.w / 2 - 14 &&
+        pt.x <= textState.x + textState.w / 2 + 14 &&
+        pt.y >= textState.y - textState.h / 2 - 14 &&
+        pt.y <= textState.y + textState.h / 2 + 14
+      ) return 'text';
+
+      if (reactVideo.readyState >= 2) {
+        const left = reactState.x - reactState.w / 2;
+        if (
+          pt.x >= left &&
+          pt.x <= left + reactState.w &&
+          pt.y >= reactState.y &&
+          pt.y <= reactState.y + reactState.h
+        ) return 'react';
+      }
+
+      if (origVideo.readyState >= 2) {
+        if (
+          pt.x >= origState.x &&
+          pt.x <= origState.x + origState.w &&
+          pt.y >= origState.y &&
+          pt.y <= origState.y + origState.h
+        ) return 'orig';
+      }
+      return null;
+    }
+
+    function onDragStart(e) {
+      if (e.touches && e.touches.length === 2) {
+        e.preventDefault();
+        dragTarget = null;
+        const rect = canvas.getBoundingClientRect();
+        const midX = ((e.touches[0].clientX + e.touches[1].clientX) / 2 - rect.left) * (canvas.width / rect.width);
+        const midY = ((e.touches[0].clientY + e.touches[1].clientY) / 2 - rect.top) * (canvas.height / rect.height);
+        pinchTarget = hitTest({ x: midX, y: midY }) || 'react';
+        initialPinchDist = getPinchDistance(e.touches);
+        initialScaleValue =
+          pinchTarget === 'text' ? textState.fontSize :
+          pinchTarget === 'orig' ? origState.scale :
+          parseInt(reactZoomInput.value, 10);
+        return;
+      }
+
+      const pt = getCanvasPoint(e);
+      const target = hitTest(pt);
+      if (!target) return;
+      e.preventDefault();
+      dragTarget = target;
+      if (target === 'text') {
+        dragOffset = { x: pt.x - textState.x, y: pt.y - textState.y };
+      } else if (target === 'react') {
+        dragOffset = { x: pt.x - reactState.x, y: pt.y - reactState.y };
+      } else {
+        dragOffset = { x: pt.x - origState.x, y: pt.y - origState.y };
+      }
+    }
+
+    function onDragMove(e) {
+      if (e.touches && e.touches.length === 2 && pinchTarget && initialPinchDist) {
+        e.preventDefault();
+        const ratio = getPinchDistance(e.touches) / initialPinchDist;
+        if (pinchTarget === 'text') {
+          textState.fontSize = Math.min(90, Math.max(14, initialScaleValue * ratio));
+        } else if (pinchTarget === 'orig') {
+          origState.scale = Math.min(2.5, Math.max(0.3, initialScaleValue * ratio));
+        } else {
+          const newZoom = Math.min(350, Math.max(50, Math.round(initialScaleValue * ratio)));
+          reactZoomInput.value = newZoom;
+          document.getElementById('zoomVal').textContent = newZoom + '%';
+        }
+        renderFrame();
+        return;
+      }
+
+      if (!dragTarget) return;
+      e.preventDefault();
+      const pt = getCanvasPoint(e);
+      if (dragTarget === 'text') {
+        textState.x = pt.x - dragOffset.x;
+        textState.y = pt.y - dragOffset.y;
+      } else if (dragTarget === 'react') {
+        reactState.x = pt.x - dragOffset.x;
+        reactState.y = pt.y - dragOffset.y;
+      } else {
+        origState.x = pt.x - dragOffset.x;
+        origState.y = pt.y - dragOffset.y;
+      }
+      renderFrame();
+    }
+
+    function onDragEnd(e) {
+      if (!e.touches || e.touches.length < 2) {
+        pinchTarget = null;
+        initialPinchDist = null;
+      }
+      if (!e.touches || e.touches.length === 0) {
+        dragTarget = null;
+      }
+    }
+
+    canvas.addEventListener('wheel', (e) => {
+      const pt = getCanvasPoint(e);
+      const target = hitTest(pt);
+      if (!target) return;
+      e.preventDefault();
+      const delta = e.deltaY < 0 ? 1.06 : 0.94;
+      if (target === 'text') {
+        textState.fontSize = Math.min(90, Math.max(14, textState.fontSize * delta));
+      } else if (target === 'orig') {
+        origState.scale = Math.min(2.5, Math.max(0.3, origState.scale * delta));
+      } else {
+        const newZoom = Math.min(350, Math.max(50, Math.round(parseInt(reactZoomInput.value, 10) * delta)));
+        reactZoomInput.value = newZoom;
+        document.getElementById('zoomVal').textContent = newZoom + '%';
+      }
+      renderFrame();
+    }, { passive: false });
+
+    canvas.addEventListener('mousedown', onDragStart);
+    window.addEventListener('mousemove', onDragMove);
+    window.addEventListener('mouseup', onDragEnd);
+    canvas.addEventListener('touchstart', onDragStart, { passive: false });
+    window.addEventListener('touchmove', onDragMove, { passive: false });
+    window.addEventListener('touchend', onDragEnd);
+
+    // Reprodução
+    let isPlaying = false;
+    let rafId = null;
+
+    function loop() {
+      if (!isPlaying) return;
+      renderFrame();
+      rafId = requestAnimationFrame(loop);
+    }
+
+    btnPlayPause.addEventListener('click', async () => {
+      if (!origVideo.src && !reactVideo.src && !bgMusic.src) {
+        statusText.textContent = 'Carregue pelo menos um vídeo ou áudio primeiro!';
+        return;
+      }
+
+      if (isPlaying) {
+        isPlaying = false;
+        origVideo.pause();
+        reactVideo.pause();
+        bgMusic.pause();
+        cancelAnimationFrame(rafId);
+        btnPlayPause.textContent = '▶ Reproduzir / Pausar Prévia';
+      } else {
+        origVideo.muted = muteOrigInput.checked;
+        if (origGainNode) origGainNode.gain.value = muteOrigInput.checked ? 0 : 1;
+        applyPlaybackSpeed();
+        isPlaying = true;
+        startMediaWithSpeed();
+        btnPlayPause.textContent = '⏸ Pausar Prévia';
+        loop();
+      }
+    });
+
+    // Áudio com GainNode de mute real
+    let audioCtx = null;
+    let audioDest = null;
+    let reactAudioSource = null;
+    let origAudioSource = null;
+    let origGainNode = null;
+    let musicAudioSource = null;
+    let musicGainNode = null;
+
+    function setupAudioGraph() {
+      const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+      if (!AudioContextClass) return null;
+
+      if (!audioCtx) {
+        audioCtx = new AudioContextClass();
+        audioDest = audioCtx.createMediaStreamDestination();
+      }
+      if (audioCtx.state === 'suspended') {
+        audioCtx.resume().catch(() => {});
+      }
+
+      if (reactVideo.src && !reactAudioSource) {
+        try {
+          reactAudioSource = audioCtx.createMediaElementSource(reactVideo);
+          reactAudioSource.connect(audioDest);
+          reactAudioSource.connect(audioCtx.destination);
+        } catch (_) {}
+      }
+
+      if (origVideo.src && !origAudioSource) {
+        try {
+          origAudioSource = audioCtx.createMediaElementSource(origVideo);
+          origGainNode = audioCtx.createGain();
+          origGainNode.gain.value = muteOrigInput.checked ? 0 : 1;
+          origAudioSource.connect(origGainNode);
+          origGainNode.connect(audioDest);
+          origGainNode.connect(audioCtx.destination);
+        } catch (_) {}
+      }
+      if (origGainNode) {
+        origGainNode.gain.value = muteOrigInput.checked ? 0 : 1;
+      }
+
+      if (bgMusic.src && !musicAudioSource) {
+        try {
+          musicAudioSource = audioCtx.createMediaElementSource(bgMusic);
+          musicGainNode = audioCtx.createGain();
+          musicAudioSource.connect(musicGainNode);
+          musicGainNode.connect(audioDest);
+          musicGainNode.connect(audioCtx.destination);
+        } catch (_) {}
+      }
+
+      if (musicGainNode) {
+        musicGainNode.gain.value = Math.min(1, Math.max(0, parseInt(musicVolumeInput.value, 10) / 100));
+      }
+
+      return audioDest ? audioDest.stream : null;
+    }
+
+    // Exportar / DOWNLOAD
+    let mediaRecorder = null;
+    let recordedChunks = [];
+
+    btnExport.addEventListener('click', () => {
+      if (mediaRecorder && mediaRecorder.state === 'recording') {
+        mediaRecorder.stop();
+        return;
+      }
+
+      if (!reactVideo.src && !origVideo.src) {
+        statusText.textContent = 'Carregue os vídeos antes de baixar!';
+        return;
+      }
+
+      try {
+        statusText.textContent = 'Preparando gravação 720p...';
+        if (origVideo.src) origVideo.currentTime = 0;
+        if (reactVideo.src) reactVideo.currentTime = 0;
+        if (bgMusic.src) bgMusic.currentTime = 0;
+        origVideo.muted = muteOrigInput.checked;
+        updateKeyCanvasSize();
+        applyPlaybackSpeed();
+
+        const canvasStream = canvas.captureStream(30);
+        const audioStream = setupAudioGraph();
+        const tracks = [...canvasStream.getVideoTracks()];
+        if (audioStream) {
+          tracks.push(...audioStream.getAudioTracks());
+        }
+        const combinedStream = new MediaStream(tracks);
+
+        recordedChunks = [];
+        const mimeCandidates = [
+          'video/webm;codecs=vp8,opus',
+          'video/webm;codecs=vp9,opus',
+          'video/webm',
+          'video/mp4'
+        ];
+        const supportedMime = mimeCandidates.find((m) => MediaRecorder.isTypeSupported(m));
+        const options = {
+          ...(supportedMime ? { mimeType: supportedMime } : {}),
+          videoBitsPerSecond: 4500000
+        };
+        mediaRecorder = new MediaRecorder(combinedStream, options);
+
+        mediaRecorder.ondataavailable = (e) => {
+          if (e.data && e.data.size > 0) recordedChunks.push(e.data);
+        };
+
+        mediaRecorder.onstop = async () => {
+          isPlaying = false;
+          cancelAnimationFrame(rafId);
+          origVideo.pause();
+          reactVideo.pause();
+          bgMusic.pause();
+
+          const mimeType = mediaRecorder.mimeType || 'video/webm';
+          const ext = mimeType.includes('mp4') ? 'mp4' : 'webm';
+          const blob = new Blob(recordedChunks, { type: mimeType });
+          const fileName = `react-pronto-720p.${ext}`;
+          const file = new File([blob], fileName, { type: mimeType });
+
+          if (navigator.canShare && navigator.canShare({ files: [file] })) {
+            try {
+              await navigator.share({ files: [file], title: 'Vídeo Pronto 720p' });
+              statusText.textContent = '✅ Pronto! Salve na sua galeria.';
+            } catch (_) {
+              triggerDownload(blob, fileName);
+            }
+          } else {
+            triggerDownload(blob, fileName);
+          }
+
+          btnExport.textContent = 'DOWNLOAD';
+          btnExport.classList.remove('recording');
+        };
+
+        const endSource = reactVideo.src ? reactVideo : origVideo;
+        endSource.onended = () => {
+          if (mediaRecorder && mediaRecorder.state === 'recording') {
+            mediaRecorder.stop();
+          }
+        };
+
+        mediaRecorder.start(250);
+        isPlaying = true;
+        startMediaWithSpeed();
+        loop();
+
+        btnExport.textContent = '⏹ Finalizar DOWNLOAD';
+        btnExport.classList.add('recording');
+        statusText.textContent = 'Gravando em 720p... aguarde o vídeo terminar ou clique para finalizar.';
+      } catch (err) {
+        console.error(err);
+        statusText.textContent = 'Não foi possível iniciar a gravação neste navegador.';
+      }
+    });
+
+    function triggerDownload(blob, fileName) {
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = fileName;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(() => URL.revokeObjectURL(url), 4000);
+      statusText.textContent = '✅ Download iniciado!';
+    }
+
+    renderFrame();
+  </script>
+  <script src="../drawer.js" defer></script>
+</body>
+</html>
