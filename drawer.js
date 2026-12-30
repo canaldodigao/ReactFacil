@@ -160,7 +160,7 @@
   openBtn.id = 'openDrawerBtn';
   openBtn.className = 'rf-open-btn';
   openBtn.setAttribute('aria-label', 'Abrir menu');
-  openBtn.innerHTML = '<span>☰</span><span></span>';
+  openBtn.innerHTML = '<span>☰</span>';
 
   const backdrop = document.createElement('div');
   backdrop.id = 'drawerBackdrop';
