@@ -1,0 +1,1089 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AUTO CORTE - Editor de Vídeo no Navegador</title>
+
+<!-- Tailwind CSS CDN -->
+<script src="https://cdn.tailwindcss.com"></script>
+
+<!-- Google Font: Inter -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+<script>
+tailwind.config = {
+  theme: {
+    extend: {
+      fontFamily: {
+        sans: ['Inter', 'sans-serif'],
+      },
+      colors: {
+        bgLight: '#f8f9fa',
+        cardLight: '#ffffff',
+        inputLight: '#ffffff',
+        borderLight: '#e5e7eb',
+        accentBlue: '#4f46e5',
+        accentBlueHover: '#4338ca',
+      }
+    }
+  }
+}
+</script>
+
+<style>
+html, body {
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  height: auto;
+  min-height: 0;
+  overflow: visible;
+  background-color: #f8f9fa;
+  color: #1f2937;
+  font-family: 'Inter', sans-serif;
+}
+
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+::-webkit-scrollbar-track {
+  background: #f8f9fa;
+}
+::-webkit-scrollbar-thumb {
+  background: #cbd5e1;
+  border-radius: 4px;
+}
+
+.dropzone-active {
+  border-color: #4f46e5 !important;
+  background-color: rgba(79, 70, 229, 0.05) !important;
+}
+
+input:focus, select:focus {
+  outline: none;
+  border-color: #4f46e5 !important;
+  box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.15);
+}
+
+.progress-bar-fill {
+  transition: width 0.1s linear;
+}
+</style>
+</head>
+<body data-page="autocorte" class="antialiased">
+
+<main class="w-full max-w-full sm:max-w-md mx-auto flex flex-col items-center px-3 sm:px-4 pt-3 sm:pt-6 pb-8">
+
+<!-- Application Header -->
+<header class="text-center mb-4 sm:mb-5 w-full space-y-1">
+  <div class="flex items-center justify-center gap-2">
+    <span class="text-2xl sm:text-4xl" role="img" aria-label="Tesoura">✂️</span>
+    <h1 class="text-xl sm:text-3xl font-bold tracking-tight text-gray-900">AUTO CORTE</h1>
+  </div>
+  <p class="text-xs sm:text-sm text-gray-500 max-w-xs mx-auto leading-normal">
+    Edite e una vídeos no formato Reels sem tomar direitos autorais.
+  </p>
+</header>
+
+<!-- Main Light Card Container -->
+<div class="w-full bg-white border border-gray-200 rounded-2xl p-3.5 sm:p-5 shadow-xl space-y-4">
+
+<!-- SEÇÃO: Baixar por URL de Redes Sociais -->
+<div class="space-y-2 pb-2 border-b border-gray-100">
+  <div class="flex items-center justify-between gap-2">
+    <label for="videoUrlInput" class="block text-xs font-semibold text-gray-700">
+      Importar por Link (Instagram, TikTok)
+    </label>
+    <button
+      id="toggleApiSettingsBtn"
+      type="button"
+      class="text-[11px] text-indigo-600 hover:text-indigo-800 font-medium transition-colors flex items-center gap-1 shrink-0"
+      title="Configurar endereço da API de download"
+    >
+      ⚙️ Configurar API
+    </button>
+  </div>
+  <div class="flex gap-2">
+    <input
+      type="url"
+      id="videoUrlInput"
+      placeholder="Cole o link do vídeo aqui..."
+      class="w-full min-w-0 bg-white border border-gray-300 rounded-lg px-3 py-2 text-xs text-gray-900 focus:outline-none transition-all"
+    >
+    <button
+      id="fetchUrlBtn"
+      class="bg-indigo-600 hover:bg-indigo-700 text-white font-semibold text-xs px-3 py-2 rounded-lg transition-colors flex items-center justify-center shrink-0"
+    >
+      Baixar
+    </button>
+  </div>
+
+  <!-- Painel de configuração da URL da API (oculto por padrão) -->
+  <div id="apiSettingsPanel" class="hidden p-3 bg-gray-50 border border-gray-200 rounded-lg space-y-2 text-xs">
+    <div>
+      <label for="apiUrlInput" class="block font-medium text-gray-700 text-[11px] mb-1">
+        URL da API (Servidor no Render):
+      </label>
+      <input
+        type="text"
+        id="apiUrlInput"
+        value="https://yt-web-analyzer.onrender.com"
+        placeholder="https://yt-web-analyzer.onrender.com"
+        class="w-full min-w-0 bg-white border border-gray-300 rounded px-2.5 py-1.5 text-xs text-gray-800 focus:outline-none"
+      >
+      <p class="text-[10px] text-gray-400 mt-0.5">URL pública da sua API no Render/Railway.</p>
+    </div>
+
+    <div>
+      <label for="apiKeyInput" class="block font-medium text-gray-700 text-[11px] mb-1">
+        Chave de Autenticação (API Key / Token):
+      </label>
+      <input
+        type="text"
+        id="apiKeyInput"
+        value="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJhdXRvLWN1dHRlciIsImlhdCI6MTc5MTg2Mjc4MywiZXhwIjozMjUwMzY3OTk5OSwidmFsaWRfdW50aWwiOiIyOTk5LTEyLTMxIn0.8lkqxz1ulKvXRiQKTaRlV-UTSoRGLvrQODsb9XZXJ6M"
+        placeholder="Token eterno válido até 2999"
+        class="w-full min-w-0 bg-white border border-gray-300 rounded px-2.5 py-1.5 text-xs text-gray-800 font-mono break-all focus:outline-none"
+      >
+      <p class="text-[10px] text-emerald-600 font-medium mt-0.5">✓ Token eterno pré-configurado (válido até 31/12/2999).</p>
+    </div>
+
+    <div class="pt-1 flex justify-end">
+      <button
+        id="saveApiUrlBtn"
+        type="button"
+        class="bg-indigo-600 hover:bg-indigo-700 text-white px-3 py-1.5 rounded text-xs font-semibold transition-colors"
+      >
+        Salvar Configurações
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- Upload Dropzone Area -->
+<div id="dropzone" class="relative cursor-pointer border-2 border-dashed border-gray-300 hover:border-indigo-500 bg-gray-50 hover:bg-indigo-50/40 rounded-xl p-4 sm:p-5 text-center transition-all duration-200 flex flex-col items-center justify-center min-h-[110px] sm:min-h-[120px]">
+  <input
+    type="file"
+    id="fileInput"
+    accept="video/*"
+    multiple
+    class="absolute inset-0 w-full h-full opacity-0 cursor-pointer z-10"
+  >
+
+  <div class="flex flex-col items-center space-y-1.5 pointer-events-none">
+    <div class="w-9 h-9 rounded-full bg-indigo-50 flex items-center justify-center mb-0.5 text-indigo-600">
+      <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12"></path>
+      </svg>
+    </div>
+    <p class="text-xs font-semibold text-gray-800">
+      Ou escolha arquivos locais
+    </p>
+    <p class="text-[11px] text-gray-500">
+      toque para selecionar um ou vários vídeos
+    </p>
+  </div>
+</div>
+
+<!-- Selected Files Queue Display -->
+<div id="fileListContainer" class="hidden space-y-2">
+  <div class="flex items-center justify-between text-xs font-medium text-gray-500">
+    <span>Sequência do Vídeo Único (<span id="fileCount">0</span>)</span>
+    <button id="clearAllBtn" class="text-red-500 hover:text-red-600 font-semibold transition-colors">Limpar</button>
+  </div>
+  <div id="fileList" class="max-h-36 overflow-y-auto space-y-1.5 pr-1"></div>
+</div>
+
+<!-- Seletor de Tempo do Vídeo -->
+<div class="space-y-2 bg-indigo-50/50 border border-indigo-100 rounded-xl p-3">
+  <div class="flex items-center justify-between">
+    <label for="targetDurationPreset" class="block text-xs font-semibold text-gray-800">
+      Tempo do Vídeo
+    </label>
+    <span class="text-[10px] font-semibold bg-indigo-100 text-indigo-700 px-2 py-0.5 rounded-full">
+      Reels 9:16 (720×1280)
+    </span>
+  </div>
+  <div class="grid grid-cols-2 gap-2.5">
+    <div class="relative min-w-0">
+      <select
+        id="targetDurationPreset"
+        class="w-full min-w-0 bg-white border border-gray-300 rounded-lg px-3 py-2 text-xs sm:text-sm text-gray-900 font-medium appearance-none cursor-pointer focus:outline-none pr-8 transition-all"
+      >
+        <option value="none">Tempo total (sem corte)</option>
+        <option value="20">20 segundos</option>
+        <option value="30" selected>30 segundos</option>
+        <option value="40">40 segundos</option>
+        <option value="50">50 segundos</option>
+        <option value="60">60 segundos (1 min)</option>
+        <option value="custom">Personalizado (s)...</option>
+      </select>
+      <div class="absolute inset-y-0 right-0 flex items-center px-2.5 pointer-events-none text-gray-400">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path>
+        </svg>
+      </div>
+    </div>
+
+    <div id="customDurationWrapper" class="hidden min-w-0">
+      <input
+        type="number"
+        id="customDurationInput"
+        value="35"
+        min="3"
+        max="600"
+        step="1"
+        placeholder="Segundos"
+        class="w-full min-w-0 bg-white border border-gray-300 rounded-lg px-3 py-2 text-xs sm:text-sm text-gray-900 font-medium focus:outline-none transition-all"
+      >
+    </div>
+  </div>
+  <p id="durationHelperText" class="text-[11px] text-gray-500">
+    Ajusta a velocidade (acelera ou deixa em câmera lenta) para caber em 30s, dividindo entre os vídeos da fila.
+  </p>
+</div>
+
+<!-- Settings Form Inputs -->
+<div class="grid grid-cols-2 gap-2.5 sm:gap-3">
+  <div class="min-w-0">
+    <label for="segmentDuration" class="block text-xs font-semibold text-gray-700 mb-1.5">
+      Trecho (s)
+    </label>
+    <input
+      type="number"
+      id="segmentDuration"
+      value="5"
+      min="1"
+      step="0.5"
+      class="w-full min-w-0 bg-white border border-gray-300 rounded-lg px-3 py-2.5 text-sm text-gray-900 font-medium focus:outline-none transition-all"
+    >
+  </div>
+  <div class="min-w-0">
+    <label for="fadeDuration" class="block text-xs font-semibold text-gray-700 mb-1.5">
+      Fade (s)
+    </label>
+    <input
+      type="number"
+      id="fadeDuration"
+      value="0.5"
+      min="0"
+      step="0.1"
+      class="w-full min-w-0 bg-white border border-gray-300 rounded-lg px-3 py-2.5 text-sm text-gray-900 font-medium focus:outline-none transition-all"
+    >
+  </div>
+</div>
+
+<div>
+  <label for="transitionType" class="block text-xs font-semibold text-gray-700 mb-1.5">
+    Transição
+  </label>
+  <div class="relative">
+    <select
+      id="transitionType"
+      class="w-full min-w-0 bg-white border border-gray-300 rounded-lg px-3 py-2.5 text-sm text-gray-900 font-medium appearance-none cursor-pointer focus:outline-none pr-10 transition-all"
+    >
+      <option value="fade">fade</option>
+      <option value="dissolve" selected>dissolver (cross dissolve)</option>
+      <option value="dip_black">dip to black</option>
+      <option value="dip_white">dip to white</option>
+      <option value="zoom">zoom transition</option>
+    </select>
+    <div class="absolute inset-y-0 right-0 flex items-center px-3 pointer-events-none text-gray-400">
+      <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path>
+      </svg>
+    </div>
+  </div>
+</div>
+
+<!-- Checkboxes Options Area -->
+<div class="space-y-2 pt-1">
+  <label class="flex items-center gap-2.5 cursor-pointer select-none">
+    <input
+      type="checkbox"
+      id="mirrorToggle"
+      checked
+      class="w-4 h-4 shrink-0 rounded bg-white border-gray-300 text-indigo-600 focus:ring-0 cursor-pointer accent-indigo-600"
+    >
+    <span class="text-xs sm:text-sm font-medium text-gray-700">Espelhar vídeo (Horizont.)</span>
+  </label>
+
+  <label class="flex items-center gap-2.5 cursor-pointer select-none">
+    <input
+      type="checkbox"
+      id="removeAudioToggle"
+      class="w-4 h-4 shrink-0 rounded bg-white border-gray-300 text-indigo-600 focus:ring-0 cursor-pointer accent-indigo-600"
+    >
+    <span class="text-xs sm:text-sm font-medium text-gray-700">Processar sem áudio (Silenciar)</span>
+  </label>
+</div>
+
+<!-- Main Action Button -->
+<button
+  id="processBtn"
+  class="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-semibold py-3 px-4 rounded-xl shadow-md hover:shadow-lg transition-all duration-200 active:scale-[0.99] disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2"
+>
+  <span id="processBtnText">Gerar Vídeo</span>
+</button>
+
+<!-- Progress Bar and Status Messages -->
+<div id="progressArea" class="hidden space-y-2 pt-1">
+  <div class="flex justify-between text-xs font-medium">
+    <span id="progressStatus" class="text-gray-600">Processando...</span>
+    <span id="progressPercent" class="text-indigo-600 font-bold">0%</span>
+  </div>
+  <div class="w-full bg-gray-100 rounded-full h-2.5 overflow-hidden border border-gray-200">
+    <div id="progressBar" class="bg-indigo-600 h-full w-0 progress-bar-fill"></div>
+  </div>
+</div>
+
+<!-- User Notification Box -->
+<div id="msgBox" class="hidden rounded-lg p-3 text-xs font-medium transition-all break-words"></div>
+
+<!-- Output / Preview Section (Arquivo Único Unificado) -->
+<div id="outputContainer" class="hidden space-y-3 pt-3 border-t border-gray-200">
+  <div class="flex items-center justify-between">
+    <h2 class="text-xs font-bold text-gray-700 uppercase tracking-wider flex items-center gap-1.5">
+      <span>🎬</span> Vídeo Gerado (Reels)
+    </h2>
+  </div>
+
+  <div class="relative rounded-xl overflow-hidden bg-black border border-gray-200 aspect-[9/16] max-h-[420px] mx-auto w-full flex items-center justify-center shadow-inner">
+    <video id="resultVideo" controls playsinline class="w-full h-full object-contain"></video>
+  </div>
+
+  <a
+    id="downloadBtn"
+    download="auto_cutter_reels.mp4"
+    class="block text-center w-full bg-emerald-600 hover:bg-emerald-700 text-white font-semibold py-3 px-4 rounded-xl transition-all shadow-md active:scale-[0.99]"
+  >
+    ⬇️ Baixar Vídeo
+  </a>
+</div>
+
+</div>
+</main>
+
+<!-- Hidden Elements for Processing -->
+<video id="hiddenVideoPlayer" class="hidden" playsinline muted></video>
+<canvas id="renderCanvas" class="hidden"></canvas>
+
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+  const dropzone = document.getElementById('dropzone');
+  const fileInput = document.getElementById('fileInput');
+  const videoUrlInput = document.getElementById('videoUrlInput');
+  const fetchUrlBtn = document.getElementById('fetchUrlBtn');
+
+  const fileListContainer = document.getElementById('fileListContainer');
+  const fileList = document.getElementById('fileList');
+  const fileCount = document.getElementById('fileCount');
+  const clearAllBtn = document.getElementById('clearAllBtn');
+
+  const targetDurationPreset = document.getElementById('targetDurationPreset');
+  const customDurationWrapper = document.getElementById('customDurationWrapper');
+  const customDurationInput = document.getElementById('customDurationInput');
+  const durationHelperText = document.getElementById('durationHelperText');
+
+  const segmentDurationInput = document.getElementById('segmentDuration');
+  const fadeDurationInput = document.getElementById('fadeDuration');
+  const transitionTypeSelect = document.getElementById('transitionType');
+  const mirrorToggle = document.getElementById('mirrorToggle');
+  const removeAudioToggle = document.getElementById('removeAudioToggle');
+
+  const processBtn = document.getElementById('processBtn');
+  const processBtnText = document.getElementById('processBtnText');
+  const progressArea = document.getElementById('progressArea');
+  const progressStatus = document.getElementById('progressStatus');
+  const progressPercent = document.getElementById('progressPercent');
+  const progressBar = document.getElementById('progressBar');
+  const msgBox = document.getElementById('msgBox');
+
+  const outputContainer = document.getElementById('outputContainer');
+  const resultVideo = document.getElementById('resultVideo');
+  const downloadBtn = document.getElementById('downloadBtn');
+
+  const hiddenVideo = document.getElementById('hiddenVideoPlayer');
+  const renderCanvas = document.getElementById('renderCanvas');
+  const ctx = renderCanvas.getContext('2d');
+
+  // Tamanho fixo padrão Reels (9:16)
+  const REELS_WIDTH = 720;
+  const REELS_HEIGHT = 1280;
+  const MAX_SPEEDUP = 4.0; // Limite máximo de aceleração (4x)
+  const MIN_SLOWDOWN = 0.5; // Limite mínimo de câmera lenta (0.5x)
+
+  let selectedFiles = [];
+  let currentResultUrl = null;
+  let isProcessing = false;
+
+  function getTargetDurationSeconds() {
+    const preset = targetDurationPreset.value;
+    if (preset === 'none') return null;
+    if (preset === 'custom') {
+      const val = parseFloat(customDurationInput.value);
+      return (!isNaN(val) && val > 0) ? val : null;
+    }
+    const num = parseFloat(preset);
+    return (!isNaN(num) && num > 0) ? num : null;
+  }
+
+  function syncDurationUI() {
+    const isCustom = targetDurationPreset.value === 'custom';
+    customDurationWrapper.classList.toggle('hidden', !isCustom);
+
+    const targetSec = getTargetDurationSeconds();
+    if (!targetSec) {
+      durationHelperText.textContent = 'Usa a duração completa de todos os vídeos da fila em velocidade normal (1x).';
+    } else {
+      durationHelperText.textContent = `Acelera vídeos longos ou deixa curtos em câmera lenta para caberem em ${targetSec}s.`;
+    }
+  }
+
+  targetDurationPreset.addEventListener('change', syncDurationUI);
+  customDurationInput.addEventListener('input', syncDurationUI);
+  syncDurationUI();
+
+  // =========================================================================
+  // CONFIGURAÇÃO EMBUTIDA PARA O GOOGLE SITES (SEM .ENV, SEM BUILD)
+  // =========================================================================
+  const DEFAULT_API_URL = 'https://yt-web-analyzer.onrender.com';
+  const DEFAULT_API_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJhdXRvLWN1dHRlciIsImlhdCI6MTc5MTg2Mjc4MywiZXhwIjozMjUwMzY3OTk5OSwidmFsaWRfdW50aWwiOiIyOTk5LTEyLTMxIn0.8lkqxz1ulKvXRiQKTaRlV-UTSoRGLvrQODsb9XZXJ6M';
+
+  const memStorage = {};
+  const safeStorage = {
+    get(key, fallback = '') {
+      try {
+        const val = localStorage.getItem(key);
+        return (val !== null && val !== undefined) ? val : fallback;
+      } catch (_) {
+        return memStorage[key] !== undefined ? memStorage[key] : fallback;
+      }
+    },
+    set(key, value) {
+      try {
+        localStorage.setItem(key, value);
+      } catch (_) {
+        memStorage[key] = value;
+      }
+    },
+    remove(key) {
+      try {
+        localStorage.removeItem(key);
+      } catch (_) {
+        delete memStorage[key];
+      }
+    }
+  };
+
+  const savedKey = safeStorage.get('autocutter_api_key', '');
+  if (!savedKey || savedKey === 'yt_sec_29ff392055d04749b0bc64075eb8eada33150c9615d50633') {
+    safeStorage.set('autocutter_api_key', DEFAULT_API_KEY);
+  }
+
+  const apiUrlInput = document.getElementById('apiUrlInput');
+  const apiSettingsPanel = document.getElementById('apiSettingsPanel');
+  const toggleApiSettingsBtn = document.getElementById('toggleApiSettingsBtn');
+  const saveApiUrlBtn = document.getElementById('saveApiUrlBtn');
+  const apiKeyInput = document.getElementById('apiKeyInput');
+
+  if (apiUrlInput) apiUrlInput.value = safeStorage.get('autocutter_api_url', DEFAULT_API_URL);
+  if (apiKeyInput) apiKeyInput.value = safeStorage.get('autocutter_api_key', DEFAULT_API_KEY);
+
+  if (toggleApiSettingsBtn && apiSettingsPanel) {
+    toggleApiSettingsBtn.addEventListener('click', () => {
+      apiSettingsPanel.classList.toggle('hidden');
+    });
+  }
+
+  if (saveApiUrlBtn) {
+    saveApiUrlBtn.addEventListener('click', () => {
+      const urlVal = apiUrlInput ? apiUrlInput.value.trim() : '';
+      const keyVal = apiKeyInput ? apiKeyInput.value.trim() : '';
+
+      if (urlVal) safeStorage.set('autocutter_api_url', urlVal);
+      else safeStorage.remove('autocutter_api_url');
+
+      if (keyVal) safeStorage.set('autocutter_api_key', keyVal);
+      else safeStorage.remove('autocutter_api_key');
+
+      showMessage('Configurações da API salvas com sucesso!', 'info');
+      apiSettingsPanel.classList.add('hidden');
+    });
+  }
+
+  // Download direto via servidor local ou remoto (adiciona na sequência do vídeo único)
+  fetchUrlBtn.addEventListener('click', async () => {
+    const url = videoUrlInput.value.trim();
+    if (!url) {
+      showMessage('Cole a URL de um vídeo válido.', 'error');
+      return;
+    }
+
+    const customApiUrl = safeStorage.get('autocutter_api_url', '').trim();
+    const rawApiKey = safeStorage.get('autocutter_api_key', DEFAULT_API_KEY).trim();
+    const apiKey = rawApiKey.replace(/^Bearer\s+/i, '').replace(/^['"]+|['"]+$/g, '');
+
+    let baseUrl = customApiUrl || DEFAULT_API_URL;
+    if (!customApiUrl && (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1')) {
+      baseUrl = window.location.origin;
+    }
+    const serverUrl = `${baseUrl.replace(/\/+$/, '')}/api/download`;
+
+    try {
+      fetchUrlBtn.disabled = true;
+      fetchUrlBtn.textContent = 'Baixando...';
+      showMessage(`Baixando vídeo para entrar na sequência...`, 'info');
+
+      const reqHeaders = { 'Content-Type': 'application/json' };
+      if (apiKey) {
+        reqHeaders['Authorization'] = `Bearer ${apiKey}`;
+        reqHeaders['X-API-Key'] = apiKey;
+      }
+
+      let response;
+      try {
+        response = await fetch(serverUrl, {
+          method: 'POST',
+          headers: reqHeaders,
+          body: JSON.stringify({ url })
+        });
+      } catch (fetchErr) {
+        throw new Error(`Servidor de API não encontrado em ${baseUrl}! Verifique se a URL está correta.`);
+      }
+
+      if (!response.ok) {
+        let errorText = 'Falha ao baixar o vídeo.';
+        try {
+          const errJson = await response.json();
+          if (errJson) errorText = errJson.error || errJson.detail || errorText;
+        } catch (_) {
+          errorText = await response.text();
+        }
+        if (response.status === 401 || response.status === 403) {
+          throw new Error(`Erro de Autenticação (${response.status}): ${errorText}. Clique em ⚙️ Configurar API.`);
+        }
+        throw new Error(errorText);
+      }
+
+      const blob = await response.blob();
+      const videoIndex = selectedFiles.length + 1;
+      let filename = `video_${videoIndex}_${Date.now()}.mp4`;
+      const disposition = response.headers.get('Content-Disposition');
+      if (disposition && disposition.includes('filename=')) {
+        const match = disposition.match(/filename="?([^";]+)"?/);
+        if (match && match[1]) filename = match[1];
+      }
+
+      const file = new File([blob], filename, { type: blob.type || 'video/mp4' });
+      addFiles([file]);
+      videoUrlInput.value = '';
+      showMessage(`Vídeo #${selectedFiles.length} adicionado! Cole outro para emendar ou clique em Gerar Vídeo Único.`, 'info');
+
+    } catch (err) {
+      console.error(err);
+      showMessage(err.message || 'Erro ao baixar vídeo. Verifique o link ou tente outro.', 'error');
+    } finally {
+      fetchUrlBtn.disabled = false;
+      fetchUrlBtn.textContent = 'Baixar';
+    }
+  });
+
+  // Drag and Drop Events
+  ['dragenter', 'dragover'].forEach(evt => {
+    dropzone.addEventListener(evt, (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      dropzone.classList.add('dropzone-active');
+    });
+  });
+
+  ['dragleave', 'drop'].forEach(evt => {
+    dropzone.addEventListener(evt, (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      dropzone.classList.remove('dropzone-active');
+    });
+  });
+
+  dropzone.addEventListener('drop', (e) => {
+    const files = Array.from(e.dataTransfer.files).filter(f => f.type.startsWith('video/'));
+    if (files.length > 0) addFiles(files);
+    else showMessage('Escolha ficheiros de vídeo válidos.', 'error');
+  });
+
+  fileInput.addEventListener('change', (e) => {
+    const files = Array.from(e.target.files).filter(f => f.type.startsWith('video/'));
+    if (files.length > 0) addFiles(files);
+    fileInput.value = '';
+  });
+
+  clearAllBtn.addEventListener('click', () => {
+    if (isProcessing) return;
+    selectedFiles = [];
+    updateFileListUI();
+    hideMessage();
+  });
+
+  function addFiles(files) {
+    selectedFiles = [...selectedFiles, ...files];
+    updateFileListUI();
+  }
+
+  function updateFileListUI() {
+    fileList.innerHTML = '';
+    fileCount.textContent = selectedFiles.length;
+    processBtnText.textContent = selectedFiles.length > 1
+      ? `Gerar Vídeo Único (${selectedFiles.length} vídeos)`
+      : 'Gerar Vídeo Único';
+
+    if (selectedFiles.length === 0) {
+      fileListContainer.classList.add('hidden');
+      return;
+    }
+
+    fileListContainer.classList.remove('hidden');
+
+    selectedFiles.forEach((file, idx) => {
+      const item = document.createElement('div');
+      item.className = 'flex items-center justify-between bg-gray-50 border border-gray-200 rounded-lg px-3 py-2 text-xs';
+      const mbSize = (file.size / (1024 * 1024)).toFixed(1);
+
+      item.innerHTML = `
+        <div class="flex items-center space-x-2 truncate pr-2">
+          <span class="bg-indigo-100 text-indigo-700 font-bold px-1.5 py-0.5 rounded text-[10px]">#${idx + 1}</span>
+          <span class="font-semibold text-gray-800 truncate">${file.name}</span>
+          <span class="text-gray-400 text-[10px] shrink-0">(${mbSize} MB)</span>
+        </div>
+        <button data-idx="${idx}" class="remove-btn text-gray-400 hover:text-red-500 font-bold px-1 transition-colors" title="Remover da sequência">
+          ✕
+        </button>
+      `;
+      fileList.appendChild(item);
+    });
+
+    fileList.querySelectorAll('.remove-btn').forEach(btn => {
+      btn.addEventListener('click', (e) => {
+        if (isProcessing) return;
+        const idx = parseInt(e.target.getAttribute('data-idx'));
+        selectedFiles.splice(idx, 1);
+        updateFileListUI();
+      });
+    });
+  }
+
+  function showMessage(text, type = 'info') {
+    msgBox.textContent = text;
+    msgBox.className = 'rounded-lg p-3 text-xs font-semibold border transition-all';
+    if (type === 'error') {
+      msgBox.classList.add('bg-red-50', 'text-red-700', 'border-red-200');
+    } else {
+      msgBox.classList.add('bg-indigo-50', 'text-indigo-700', 'border-indigo-200');
+    }
+    msgBox.classList.remove('hidden');
+  }
+
+  function hideMessage() {
+    msgBox.classList.add('hidden');
+  }
+
+  function updateProgress(percent, statusText) {
+    const rounded = Math.min(100, Math.max(0, Math.round(percent)));
+    progressBar.style.width = `${rounded}%`;
+    progressPercent.textContent = `${rounded}%`;
+    if (statusText) progressStatus.textContent = statusText;
+  }
+
+  // Desenha o vídeo centralizado no palco fixo de Reels (9:16) sem esticar nem cortar
+  function drawVideoInReelsFrame(targetCtx, mediaEl, srcW, srcH, dstW, dstH, mirror, zoomScale = 1) {
+    const safeSrcW = srcW || dstW;
+    const safeSrcH = srcH || dstH;
+    const srcRatio = safeSrcW / safeSrcH;
+    const dstRatio = dstW / dstH;
+
+    let drawW = dstW;
+    let drawH = dstH;
+
+    if (srcRatio > dstRatio) {
+      drawW = dstW;
+      drawH = dstW / srcRatio;
+    } else {
+      drawH = dstH;
+      drawW = dstH * srcRatio;
+    }
+
+    targetCtx.save();
+    targetCtx.translate(dstW / 2, dstH / 2);
+
+    if (zoomScale !== 1) {
+      targetCtx.scale(zoomScale, zoomScale);
+    }
+
+    if (mirror) {
+      targetCtx.scale(-1, 1);
+    }
+
+    targetCtx.drawImage(mediaEl, -drawW / 2, -drawH / 2, drawW, drawH);
+    targetCtx.restore();
+  }
+
+  processBtn.addEventListener('click', async () => {
+    if (selectedFiles.length === 0) {
+      showMessage('Adicione pelo menos um vídeo para processar.', 'error');
+      return;
+    }
+
+    if (isProcessing) return;
+
+    const targetDuration = getTargetDurationSeconds();
+    const segmentDur = parseFloat(segmentDurationInput.value) || 5;
+    const fadeDur = parseFloat(fadeDurationInput.value) || 0.5;
+    const transitionType = transitionTypeSelect.value;
+    const mirror = mirrorToggle.checked;
+    const removeAudio = removeAudioToggle.checked;
+
+    try {
+      isProcessing = true;
+      processBtn.disabled = true;
+      fetchUrlBtn.disabled = true;
+      clearAllBtn.disabled = true;
+      outputContainer.classList.add('hidden');
+      progressArea.classList.remove('hidden');
+      hideMessage();
+
+      if (currentResultUrl) {
+        URL.revokeObjectURL(currentResultUrl);
+        currentResultUrl = null;
+      }
+
+      await processMergedVideos({
+        files: selectedFiles,
+        targetDuration,
+        segmentDur,
+        fadeDur,
+        transitionType,
+        mirror,
+        removeAudio
+      });
+
+    } catch (err) {
+      console.error(err);
+      showMessage('Erro ao gerar o vídeo único: ' + (err.message || 'Erro inesperado.'), 'error');
+    } finally {
+      isProcessing = false;
+      processBtn.disabled = false;
+      fetchUrlBtn.disabled = false;
+      clearAllBtn.disabled = false;
+    }
+  });
+
+  async function processMergedVideos({ files, targetDuration, segmentDur, fadeDur, transitionType, mirror, removeAudio }) {
+    updateProgress(0, 'Preparando sequência de vídeos...');
+
+    const loadedMeta = [];
+    let rawTotalDuration = 0;
+
+    for (let i = 0; i < files.length; i++) {
+      const tempUrl = URL.createObjectURL(files[i]);
+      const meta = await new Promise((resolve, reject) => {
+        const probe = document.createElement('video');
+        probe.preload = 'metadata';
+        probe.muted = true;
+        probe.playsInline = true;
+        probe.src = tempUrl;
+        probe.onloadedmetadata = () => {
+          resolve({
+            file: files[i],
+            url: tempUrl,
+            width: probe.videoWidth || REELS_WIDTH,
+            height: probe.videoHeight || REELS_HEIGHT,
+            duration: probe.duration || 1
+          });
+        };
+        probe.onerror = () => {
+          URL.revokeObjectURL(tempUrl);
+          reject(new Error(`Erro ao ler o vídeo #${i + 1}.`));
+        };
+      });
+      loadedMeta.push(meta);
+      rawTotalDuration += meta.duration;
+    }
+
+    // Espaço de tempo reservado para cada vídeo na linha do tempo final
+    const slotDurationPerClip = targetDuration
+      ? (targetDuration / loadedMeta.length)
+      : null;
+
+    // Ajusta playbackRate para acelerar vídeos longos (> slot) ou desacelerar vídeos curtos (< slot)
+    const clipPlans = loadedMeta.map((m) => {
+      if (!slotDurationPerClip) {
+        return {
+          playbackRate: 1.0,
+          expectedOutputDuration: m.duration
+        };
+      }
+
+      const rawRate = m.duration / slotDurationPerClip;
+      const clampedRate = Math.min(MAX_SPEEDUP, Math.max(MIN_SLOWDOWN, rawRate));
+      const expectedOut = m.duration / clampedRate;
+
+      return {
+        playbackRate: clampedRate,
+        expectedOutputDuration: expectedOut
+      };
+    });
+
+    const finalTargetDuration = clipPlans.reduce((acc, p) => acc + p.expectedOutputDuration, 0);
+
+    // Tamanho fixo do palco no padrão Reels (9:16)
+    const width = REELS_WIDTH;
+    const height = REELS_HEIGHT;
+
+    renderCanvas.width = width;
+    renderCanvas.height = height;
+
+    const snapshotCanvas = document.createElement('canvas');
+    snapshotCanvas.width = width;
+    snapshotCanvas.height = height;
+    const snapshotCtx = snapshotCanvas.getContext('2d');
+    let hasSnapshot = false;
+
+    ctx.imageSmoothingEnabled = true;
+    ctx.imageSmoothingQuality = 'high';
+    snapshotCtx.imageSmoothingEnabled = true;
+    snapshotCtx.imageSmoothingQuality = 'high';
+
+    const canvasStream = renderCanvas.captureStream(30);
+    const combinedTracks = [...canvasStream.getVideoTracks()];
+
+    let audioCtx = null;
+    let sourceNode = null;
+    let destNode = null;
+
+    if (!removeAudio) {
+      hiddenVideo.muted = false;
+      audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      sourceNode = audioCtx.createMediaElementSource(hiddenVideo);
+      destNode = audioCtx.createMediaStreamDestination();
+      sourceNode.connect(destNode);
+
+      const audioTrack = destNode.stream.getAudioTracks()[0];
+      if (audioTrack) {
+        combinedTracks.push(audioTrack);
+      }
+      await audioCtx.resume();
+    } else {
+      hiddenVideo.muted = true;
+    }
+
+    const combinedStream = new MediaStream(combinedTracks);
+
+    const candidateTypes = [
+      'video/mp4;codecs=avc1.42E01E,mp4a.40.2',
+      'video/webm;codecs=vp9,opus',
+      'video/webm;codecs=vp8,opus',
+      'video/mp4',
+      'video/webm'
+    ];
+
+    let selectedMimeType = '';
+    for (const type of candidateTypes) {
+      if (MediaRecorder.isTypeSupported(type)) {
+        selectedMimeType = type;
+        break;
+      }
+    }
+
+    const targetVideoBitrate = Math.max(8000000, Math.min(25000000, width * height * 30 * 0.12));
+    const recorderOptions = {
+      videoBitsPerSecond: targetVideoBitrate,
+      audioBitsPerSecond: 192000
+    };
+    if (selectedMimeType) {
+      recorderOptions.mimeType = selectedMimeType;
+    }
+
+    const mediaRecorder = new MediaRecorder(combinedStream, recorderOptions);
+    const chunks = [];
+
+    mediaRecorder.ondataavailable = (e) => {
+      if (e.data && e.data.size > 0) chunks.push(e.data);
+    };
+
+    const recorderStopPromise = new Promise((resolve) => {
+      mediaRecorder.onstop = resolve;
+    });
+
+    mediaRecorder.start();
+
+    let elapsedOverall = 0;
+
+    try {
+      for (let i = 0; i < loadedMeta.length; i++) {
+        const currentMeta = loadedMeta[i];
+        const plan = clipPlans[i];
+        const rate = plan.playbackRate;
+
+        hiddenVideo.src = currentMeta.url;
+
+        await new Promise((resolve, reject) => {
+          hiddenVideo.onloadedmetadata = () => resolve();
+          hiddenVideo.onerror = () => reject(new Error(`Erro ao reproduzir o vídeo #${i + 1}.`));
+        });
+
+        hiddenVideo.playbackRate = rate;
+        await hiddenVideo.play();
+        hiddenVideo.playbackRate = rate;
+
+        let lastOutputContribution = 0;
+
+        await new Promise((resolve) => {
+          let animFrameId = null;
+          let finishedClip = false;
+
+          function finishClip() {
+            if (finishedClip) return;
+            finishedClip = true;
+            if (animFrameId) cancelAnimationFrame(animFrameId);
+            lastOutputContribution = Math.min(
+              plan.expectedOutputDuration,
+              (hiddenVideo.currentTime || 0) / rate
+            );
+            hiddenVideo.pause();
+            resolve();
+          }
+
+          function renderLoop() {
+            if (finishedClip) return;
+            if (hiddenVideo.ended) {
+              lastOutputContribution = plan.expectedOutputDuration;
+              finishClip();
+              return;
+            }
+
+            if (hiddenVideo.paused) return;
+
+            // Garante que o navegador mantenha a velocidade calculada
+            if (Math.abs(hiddenVideo.playbackRate - rate) > 0.05) {
+              hiddenVideo.playbackRate = rate;
+            }
+
+            const currentTime = hiddenVideo.currentTime;
+            const outputElapsedInClip = Math.min(plan.expectedOutputDuration, currentTime / rate);
+            lastOutputContribution = outputElapsedInClip;
+
+            const posInSegment = outputElapsedInClip % segmentDur;
+
+            let factor = 1.0;
+            if (fadeDur > 0) {
+              if (posInSegment < fadeDur) {
+                factor = posInSegment / fadeDur;
+              } else if (posInSegment > (segmentDur - fadeDur)) {
+                factor = (segmentDur - posInSegment) / fadeDur;
+              }
+            }
+            factor = Math.max(0, Math.min(1, factor));
+
+            const srcW = hiddenVideo.videoWidth || currentMeta.width;
+            const srcH = hiddenVideo.videoHeight || currentMeta.height;
+
+            ctx.save();
+            ctx.fillStyle = (transitionType === 'dip_white') ? '#ffffff' : '#000000';
+            ctx.fillRect(0, 0, width, height);
+
+            if (transitionType === 'dissolve') {
+              if (posInSegment < fadeDur && hasSnapshot) {
+                ctx.globalAlpha = 1.0;
+                ctx.drawImage(snapshotCanvas, 0, 0, width, height);
+                ctx.globalAlpha = factor;
+                drawVideoInReelsFrame(ctx, hiddenVideo, srcW, srcH, width, height, mirror, 1);
+              } else {
+                ctx.globalAlpha = 1.0;
+                drawVideoInReelsFrame(ctx, hiddenVideo, srcW, srcH, width, height, mirror, 1);
+
+                snapshotCtx.clearRect(0, 0, width, height);
+                snapshotCtx.fillStyle = (transitionType === 'dip_white') ? '#ffffff' : '#000000';
+                snapshotCtx.fillRect(0, 0, width, height);
+                drawVideoInReelsFrame(snapshotCtx, hiddenVideo, srcW, srcH, width, height, mirror, 1);
+                hasSnapshot = true;
+              }
+            } else if (transitionType === 'fade') {
+              ctx.globalAlpha = factor;
+              drawVideoInReelsFrame(ctx, hiddenVideo, srcW, srcH, width, height, mirror, 1);
+            } else if (transitionType === 'dip_black' || transitionType === 'dip_white') {
+              ctx.globalAlpha = Math.pow(factor, 1.5);
+              drawVideoInReelsFrame(ctx, hiddenVideo, srcW, srcH, width, height, mirror, 1);
+            } else if (transitionType === 'zoom') {
+              const scale = 1 + (1 - factor) * 0.08;
+              ctx.globalAlpha = factor;
+              drawVideoInReelsFrame(ctx, hiddenVideo, srcW, srcH, width, height, mirror, scale);
+            } else {
+              drawVideoInReelsFrame(ctx, hiddenVideo, srcW, srcH, width, height, mirror, 1);
+            }
+
+            ctx.restore();
+
+            const currentTotalElapsed = elapsedOverall + outputElapsedInClip;
+            const denom = finalTargetDuration > 0 ? finalTargetDuration : 1;
+            const overallPercent = (currentTotalElapsed / denom) * 100;
+            const speedLabel = Math.abs(rate - 1.0) > 0.01 ? ` • ${rate.toFixed(1)}x` : '';
+            const tempoLabel = targetDuration
+              ? ` (${Math.min(Math.round(currentTotalElapsed), Math.round(finalTargetDuration))}s/${Math.round(finalTargetDuration)}s)`
+              : '';
+
+            updateProgress(
+              overallPercent,
+              `Vídeo ${i + 1} de ${loadedMeta.length}${speedLabel}${tempoLabel}...`
+            );
+
+            animFrameId = requestAnimationFrame(renderLoop);
+          }
+
+          renderLoop();
+
+          hiddenVideo.onended = () => {
+            lastOutputContribution = plan.expectedOutputDuration;
+            finishClip();
+          };
+        });
+
+        elapsedOverall += lastOutputContribution;
+      }
+    } finally {
+      loadedMeta.forEach(m => URL.revokeObjectURL(m.url));
+    }
+
+    updateProgress(99, 'Finalizando vídeo...');
+    mediaRecorder.stop();
+    await recorderStopPromise;
+
+    if (sourceNode) sourceNode.disconnect();
+    if (audioCtx) audioCtx.close();
+
+    const resultBlob = new Blob(chunks, { type: selectedMimeType || 'video/webm' });
+    currentResultUrl = URL.createObjectURL(resultBlob);
+
+    resultVideo.src = currentResultUrl;
+    downloadBtn.href = currentResultUrl;
+
+    const ext = (selectedMimeType && selectedMimeType.includes('mp4')) ? 'mp4' : 'webm';
+    const sufixoTempo = targetDuration ? `_${targetDuration}s` : '';
+    downloadBtn.download = `auto_cutter_reels${sufixoTempo}_${Date.now()}.${ext}`;
+
+    updateProgress(100, 'Vídeo concluído!');
+
+    setTimeout(() => {
+      progressArea.classList.add('hidden');
+      outputContainer.classList.remove('hidden');
+      resultVideo.play().catch(() => {});
+    }, 300);
+  }
+});
+</script>
+  <script src="../drawer.js" defer></script>
+</body>
+</html>
