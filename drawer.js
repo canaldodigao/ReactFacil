@@ -143,13 +143,10 @@
 @media (max-width: 768px) {
   body {
     padding-top: 65px !important;
+    margin-top: 0 !important;
   }
-  #openDrawerBtn.rf-open-btn {
-    position: fixed !important;
-    top: 12px !important;
-    left: 12px !important;
-    padding: 8px 12px !important;
-    z-index: 99999 !important;
+  body > *:first-child {
+    margin-top: 0 !important;
   }
 }
   `;
