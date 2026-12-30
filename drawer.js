@@ -142,7 +142,7 @@
     }
 @media (max-width: 768px) {
   body {
-    padding-top: 96px !important;
+    padding-top: 68px !important;
   }
   #openDrawerBtn.rf-open-btn {
     position: fixed !important;
