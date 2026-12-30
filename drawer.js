@@ -142,7 +142,7 @@
     }
 @media (max-width: 768px) {
   body {
-    padding-top: 68px !important;
+    padding-top: 65px !important;
   }
   #openDrawerBtn.rf-open-btn {
     position: fixed !important;
@@ -160,7 +160,7 @@
   openBtn.id = 'openDrawerBtn';
   openBtn.className = 'rf-open-btn';
   openBtn.setAttribute('aria-label', 'Abrir menu');
-  openBtn.innerHTML = '<span>☰</span><span>Menu</span>';
+  openBtn.innerHTML = '<span>☰</span><span></span>';
 
   const backdrop = document.createElement('div');
   backdrop.id = 'drawerBackdrop';
