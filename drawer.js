@@ -140,6 +140,16 @@
       font-size: 11px;
       color: #94a3b8;
     }
+    @media (max-width: 768px) {
+  body {
+    padding-top: 68px !important;
+  }
+  #openDrawerBtn.rf-open-btn {
+    top: 12px;
+    left: 12px;
+    padding: 8px 12px;
+  }
+}
   `;
   document.head.appendChild(style);
 
