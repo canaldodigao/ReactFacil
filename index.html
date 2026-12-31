@@ -395,6 +395,7 @@
     let isRecording = false;
     let recStartTime = 0;
     let recTimerInterval = null;
+    let stopFlushTimeout = null;
     let topMimeType = '';
     let camMimeType = '';
     let topExt = 'webm';
@@ -535,7 +536,7 @@
 
       if (isRecording) {
         if (hasTopReady) {
-          topCtx.drawImage(originalVideoEl, 0, 0, topRecordCanvas.width, topRecordCanvas.height);
+          drawVideoCover(topCtx, originalVideoEl, 0, 0, topRecordCanvas.width, topRecordCanvas.height, false);
         }
         if (hasCamReady) {
           drawVideoCover(camCtx, cameraVideoEl, 0, 0, camRecordCanvas.width, camRecordCanvas.height, mirrorCamera);
@@ -805,10 +806,10 @@
 
     function createRecorder(stream, withAudio) {
       const picked = pickMimeForStream(withAudio);
+      const baseOpts = { videoBitsPerSecond: 3500000 };
       try {
-        const recorder = picked.mime
-          ? new MediaRecorder(stream, { mimeType: picked.mime })
-          : new MediaRecorder(stream);
+        const opts = picked.mime ? { mimeType: picked.mime, ...baseOpts } : baseOpts;
+        const recorder = new MediaRecorder(stream, opts);
         const actualMime = recorder.mimeType || picked.mime || 'video/webm';
         const actualExt = actualMime.includes('mp4') ? 'mp4' : 'webm';
         return { recorder, mime: actualMime, ext: actualExt };
@@ -910,8 +911,8 @@
       topRecorder.onstop = onSingleStop;
       camRecorder.onstop = onSingleStop;
 
-      topRecorder.start(250);
-      camRecorder.start(250);
+      topRecorder.start(500);
+      camRecorder.start(500);
       isRecording = true;
       isPausedByVoice = false;
       lastVoiceDetectedAt = performance.now();
@@ -937,6 +938,10 @@
 
       isRecording = false;
       clearInterval(recTimerInterval);
+      if (stopFlushTimeout) {
+        clearTimeout(stopFlushTimeout);
+        stopFlushTimeout = null;
+      }
       recOverlay.classList.add('hidden');
 
       if (!originalVideoEl.paused) {
@@ -948,15 +953,24 @@
       setVadBadge('idle');
 
       try {
-        if (topRecorder && topRecorder.state !== 'inactive') topRecorder.stop();
-      } catch (err) {
-        console.error(err);
-      }
+        if (topRecorder && topRecorder.state === 'recording') topRecorder.requestData();
+      } catch (_) {}
       try {
-        if (camRecorder && camRecorder.state !== 'inactive') camRecorder.stop();
-      } catch (err) {
-        console.error(err);
-      }
+        if (camRecorder && camRecorder.state === 'recording') camRecorder.requestData();
+      } catch (_) {}
+
+      stopFlushTimeout = setTimeout(() => {
+        try {
+          if (topRecorder && topRecorder.state !== 'inactive') topRecorder.stop();
+        } catch (err) {
+          console.error(err);
+        }
+        try {
+          if (camRecorder && camRecorder.state !== 'inactive') camRecorder.stop();
+        } catch (err) {
+          console.error(err);
+        }
+      }, 180);
     }
 
     function revokeResultUrls() {
