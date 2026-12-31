@@ -1334,10 +1334,18 @@ const origDur = (origVideo.duration && isFinite(origVideo.duration)) ? origVideo
 const reactDur = (reactVideo.duration && isFinite(reactVideo.duration)) ? reactVideo.duration / speed : 0;
 const maxDur = Math.max(origDur, reactDur);
 
+const startedAt = Date.now();
+
 const checkBothEnded = () => {
-const origDone = !origVideo.src || origVideo.ended || origVideo.paused;
-const reactDone = !reactVideo.src || reactVideo.ended || reactVideo.paused;
-if (origDone && reactDone) {
+const elapsedMs = Date.now() - startedAt;
+if (elapsedMs < 5000) return;
+
+const origDone = !origVideo.src || origVideo.ended;
+const reactDone = !reactVideo.src || reactVideo.ended;
+
+if (origVideo.src && reactVideo.src) {
+if (origDone && reactDone) stopRecordingSafely();
+} else if (origDone || reactDone) {
 stopRecordingSafely();
 }
 };
@@ -1345,12 +1353,11 @@ stopRecordingSafely();
 origVideo.onended = checkBothEnded;
 reactVideo.onended = checkBothEnded;
 
-mediaRecorder.start(250);
+mediaRecorder.start();
 isPlaying = true;
 startMediaWithSpeed();
 loop();
 
-const startedAt = Date.now();
 btnExport.textContent = '⏹ Finalizar DOWNLOAD';
 btnExport.classList.add('recording');
 statusText.textContent = 'Gravando em 720p... 00:00';
