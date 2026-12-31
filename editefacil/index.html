@@ -1213,11 +1213,36 @@ return audioDest ? audioDest.stream : null;
 
 let mediaRecorder = null;
 let recordedChunks = [];
+let recordTimerInterval = null;
+let recordStopTimeout = null;
+
+function formatClock(sec) {
+const s = Math.max(0, Math.floor(sec));
+const m = String(Math.floor(s / 60)).padStart(2, '0');
+const r = String(s % 60).padStart(2, '0');
+return `${m}:${r}`;
+}
+
+function clearExportTimers() {
+if (recordTimerInterval) {
+clearInterval(recordTimerInterval);
+recordTimerInterval = null;
+}
+if (recordStopTimeout) {
+clearTimeout(recordStopTimeout);
+recordStopTimeout = null;
+}
+}
 
 function stopRecordingSafely() {
+clearExportTimers();
 if (mediaRecorder && mediaRecorder.state === 'recording') {
 try { mediaRecorder.requestData(); } catch (_) {}
-mediaRecorder.stop();
+recordStopTimeout = setTimeout(() => {
+if (mediaRecorder && mediaRecorder.state === 'recording') {
+try { mediaRecorder.stop(); } catch (_) {}
+}
+}, 180);
 }
 }
 
@@ -1269,6 +1294,7 @@ if (e.data && e.data.size > 0) recordedChunks.push(e.data);
 };
 
 mediaRecorder.onstop = async () => {
+clearExportTimers();
 isPlaying = false;
 cancelAnimationFrame(rafId);
 origVideo.pause();
@@ -1303,20 +1329,41 @@ btnExport.textContent = 'DOWNLOAD';
 btnExport.classList.remove('recording');
 };
 
-const endSource = reactVideo.src ? reactVideo : origVideo;
-endSource.onended = () => {
+const speed = parseFloat(playbackSpeedSelect.value) || 1.0;
+const origDur = (origVideo.duration && isFinite(origVideo.duration)) ? origVideo.duration / speed : 0;
+const reactDur = (reactVideo.duration && isFinite(reactVideo.duration)) ? reactVideo.duration / speed : 0;
+const maxDur = Math.max(origDur, reactDur);
+
+const checkBothEnded = () => {
+const origDone = !origVideo.src || origVideo.ended || origVideo.paused;
+const reactDone = !reactVideo.src || reactVideo.ended || reactVideo.paused;
+if (origDone && reactDone) {
 stopRecordingSafely();
+}
 };
+
+origVideo.onended = checkBothEnded;
+reactVideo.onended = checkBothEnded;
 
 mediaRecorder.start(250);
 isPlaying = true;
 startMediaWithSpeed();
 loop();
 
+const startedAt = Date.now();
 btnExport.textContent = '⏹ Finalizar DOWNLOAD';
 btnExport.classList.add('recording');
-statusText.textContent = 'Gravando em 720p... aguarde o vídeo terminar ou clique para finalizar.';
+statusText.textContent = 'Gravando em 720p... 00:00';
+
+recordTimerInterval = setInterval(() => {
+const elapsed = (Date.now() - startedAt) / 1000;
+const label = maxDur > 0
+? `${formatClock(elapsed)} / ~${formatClock(maxDur)}`
+: formatClock(elapsed);
+statusText.textContent = `Gravando em 720p... ${label}`;
+}, 500);
 } catch (err) {
+clearExportTimers();
 console.error(err);
 statusText.textContent = 'Não foi possível iniciar a gravação neste navegador.';
 }
