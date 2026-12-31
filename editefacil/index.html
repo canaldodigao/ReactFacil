@@ -496,6 +496,11 @@
         <span>Silenciar áudio do vídeo original (deixar só a sua voz)</span>
       </label>
 
+      <label class="checkbox-row">
+        <input type="checkbox" id="reduceNoise" />
+        <span>Reduzir ruído da voz (estilo InShot)</span>
+      </label>
+
       <div class="section-divider">Velocidade do Vídeo</div>
 
       <div class="control-group">
@@ -526,8 +531,8 @@
     <div class="status-text" id="statusText">Carregue os arquivos acima para visualizar (720p).</div>
   </div>
 
-  <video id="origVideo" playsinline crossorigin="anonymous" style="display:none;"></video>
-  <video id="reactVideo" playsinline crossorigin="anonymous" style="display:none;"></video>
+  <video id="origVideo" playsinline style="display:none;"></video>
+  <video id="reactVideo" playsinline style="display:none;"></video>
   <audio id="bgMusic" loop preload="auto" style="display:none;"></audio>
 
   <script>
@@ -575,6 +580,7 @@
     const flipReactInput = document.getElementById('flipReact');
     const bannerTextInput = document.getElementById('bannerText');
     const muteOrigInput = document.getElementById('muteOrig');
+    const reduceNoiseInput = document.getElementById('reduceNoise');
     const playbackSpeedSelect = document.getElementById('playbackSpeed');
 
     const statusText = document.getElementById('statusText');
@@ -723,8 +729,17 @@
       if (origGainNode) origGainNode.gain.value = muteOrigInput.checked ? 0 : 1;
     });
 
+    reduceNoiseInput.addEventListener('change', () => {
+      applyNoiseReduction();
+      statusText.textContent = reduceNoiseInput.checked
+        ? 'Redução de ruído da voz ativada (estilo InShot).'
+        : 'Redução de ruído da voz desativada.';
+    });
+
     function replaceUrl(currentUrl, file) {
-      if (currentUrl) URL.revokeObjectURL(currentUrl);
+      if (currentUrl) {
+        try { URL.revokeObjectURL(currentUrl); } catch (_) {}
+      }
       return URL.createObjectURL(file);
     }
 
@@ -765,6 +780,7 @@
       document.getElementById('reactName').textContent = file.name;
       reactUrl = replaceUrl(reactUrl, file);
       reactVideo.src = reactUrl;
+      reactVideo.muted = false;
       reactVideo.load();
       reactVideo.onloadeddata = () => {
         reactVideo.currentTime = 0;
@@ -1153,6 +1169,7 @@
       } else {
         origVideo.muted = muteOrigInput.checked;
         if (origGainNode) origGainNode.gain.value = muteOrigInput.checked ? 0 : 1;
+        await setupAudioGraph();
         applyPlaybackSpeed();
         isPlaying = true;
         startMediaWithSpeed();
@@ -1161,16 +1178,28 @@
       }
     });
 
-    // Áudio com GainNode de mute real
+    // Áudio com GainNode de mute real + redução de ruído leve (estilo InShot)
     let audioCtx = null;
     let audioDest = null;
     let reactAudioSource = null;
+    let reactHighpass = null;
+    let reactLowpass = null;
+    let reactCompressor = null;
     let origAudioSource = null;
     let origGainNode = null;
     let musicAudioSource = null;
     let musicGainNode = null;
 
-    function setupAudioGraph() {
+    function applyNoiseReduction() {
+      if (!audioCtx || !reactHighpass || !reactLowpass || !reactCompressor) return;
+      const active = reduceNoiseInput.checked;
+      reactHighpass.frequency.value = active ? 110 : 20;
+      reactLowpass.frequency.value = active ? 4800 : 20000;
+      reactCompressor.threshold.value = active ? -24 : 0;
+      reactCompressor.ratio.value = active ? 4 : 1;
+    }
+
+    async function setupAudioGraph() {
       const AudioContextClass = window.AudioContext || window.webkitAudioContext;
       if (!AudioContextClass) return null;
 
@@ -1179,16 +1208,34 @@
         audioDest = audioCtx.createMediaStreamDestination();
       }
       if (audioCtx.state === 'suspended') {
-        audioCtx.resume().catch(() => {});
+        try { await audioCtx.resume(); } catch (_) {}
       }
 
       if (reactVideo.src && !reactAudioSource) {
         try {
           reactAudioSource = audioCtx.createMediaElementSource(reactVideo);
-          reactAudioSource.connect(audioDest);
-          reactAudioSource.connect(audioCtx.destination);
+
+          reactHighpass = audioCtx.createBiquadFilter();
+          reactHighpass.type = 'highpass';
+          reactHighpass.Q.value = 0.7;
+
+          reactLowpass = audioCtx.createBiquadFilter();
+          reactLowpass.type = 'lowpass';
+          reactLowpass.Q.value = 0.7;
+
+          reactCompressor = audioCtx.createDynamicsCompressor();
+          reactCompressor.knee.value = 18;
+          reactCompressor.attack.value = 0.005;
+          reactCompressor.release.value = 0.15;
+
+          reactAudioSource.connect(reactHighpass);
+          reactHighpass.connect(reactLowpass);
+          reactLowpass.connect(reactCompressor);
+          reactCompressor.connect(audioDest);
+          reactCompressor.connect(audioCtx.destination);
         } catch (_) {}
       }
+      applyNoiseReduction();
 
       if (origVideo.src && !origAudioSource) {
         try {
@@ -1224,8 +1271,26 @@
     // Exportar / DOWNLOAD
     let mediaRecorder = null;
     let recordedChunks = [];
+    let activeEndSource = null;
+    let stopGuard = false;
 
-    btnExport.addEventListener('click', () => {
+    function clearRecordingState() {
+      isPlaying = false;
+      if (rafId) cancelAnimationFrame(rafId);
+      rafId = null;
+      origVideo.pause();
+      reactVideo.pause();
+      bgMusic.pause();
+      if (activeEndSource) {
+        activeEndSource.onended = null;
+        activeEndSource = null;
+      }
+      btnExport.textContent = 'DOWNLOAD';
+      btnExport.classList.remove('recording');
+      btnPlayPause.textContent = '▶ Reproduzir / Pausar Prévia';
+    }
+
+    btnExport.addEventListener('click', async () => {
       if (mediaRecorder && mediaRecorder.state === 'recording') {
         mediaRecorder.stop();
         return;
@@ -1237,6 +1302,7 @@
       }
 
       try {
+        stopGuard = false;
         statusText.textContent = 'Preparando gravação 720p...';
         if (origVideo.src) origVideo.currentTime = 0;
         if (reactVideo.src) reactVideo.currentTime = 0;
@@ -1246,7 +1312,7 @@
         applyPlaybackSpeed();
 
         const canvasStream = canvas.captureStream(30);
-        const audioStream = setupAudioGraph();
+        const audioStream = await setupAudioGraph();
         const tracks = [...canvasStream.getVideoTracks()];
         if (audioStream) {
           tracks.push(...audioStream.getAudioTracks());
@@ -1271,12 +1337,17 @@
           if (e.data && e.data.size > 0) recordedChunks.push(e.data);
         };
 
+        mediaRecorder.onerror = () => {
+          if (stopGuard) return;
+          stopGuard = true;
+          clearRecordingState();
+          statusText.textContent = 'Erro durante a gravação. Tente novamente.';
+        };
+
         mediaRecorder.onstop = async () => {
-          isPlaying = false;
-          cancelAnimationFrame(rafId);
-          origVideo.pause();
-          reactVideo.pause();
-          bgMusic.pause();
+          if (stopGuard) return;
+          stopGuard = true;
+          clearRecordingState();
 
           const mimeType = mediaRecorder.mimeType || 'video/webm';
           const ext = mimeType.includes('mp4') ? 'mp4' : 'webm';
@@ -1294,13 +1365,10 @@
           } else {
             triggerDownload(blob, fileName);
           }
-
-          btnExport.textContent = 'DOWNLOAD';
-          btnExport.classList.remove('recording');
         };
 
-        const endSource = reactVideo.src ? reactVideo : origVideo;
-        endSource.onended = () => {
+        activeEndSource = reactVideo.src ? reactVideo : origVideo;
+        activeEndSource.onended = () => {
           if (mediaRecorder && mediaRecorder.state === 'recording') {
             mediaRecorder.stop();
           }
@@ -1313,9 +1381,12 @@
 
         btnExport.textContent = '⏹ Finalizar DOWNLOAD';
         btnExport.classList.add('recording');
+        btnPlayPause.textContent = '⏸ Pausar Prévia';
         statusText.textContent = 'Gravando em 720p... aguarde o vídeo terminar ou clique para finalizar.';
       } catch (err) {
         console.error(err);
+        stopGuard = true;
+        clearRecordingState();
         statusText.textContent = 'Não foi possível iniciar a gravação neste navegador.';
       }
     });
